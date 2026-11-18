@@ -161,4 +161,98 @@ public class SpanTests {
         var ex = Assert.ThrowsExactly<AssertionFailedException>(() => values.AsSpan().Should().BeSupersetOf([1, 9]));
         Assert.AreEqual("Expected values.AsSpan() to be a superset of ['1', '9'], but '9' was missing from it.", ex.Message);
     }
+
+    [TestMethod]
+    public void Span_AffixOverloads_AllOverloads_DelegateAndFail() {
+        int[] values = [1, 2, 3];
+        var assertions = values.AsSpan().Should();
+        IEnumerable<int> leading = [1, 2];
+        IEnumerable<int> trailing = [2, 3];
+        IEnumerable<int> empty = [];
+        IEnumerable<string> labels = ["1", "2"];
+        IEnumerable<string> trailingLabels = ["2", "3"];
+        Func<int, string, bool> byLabel = (actual, expectedLabel) => actual.ToString(CultureInfo.InvariantCulture) == expectedLabel;
+
+        assertions.StartWith(1, "the first item").And.EndWith(3, "the last item");
+        assertions.StartWith(leading).And.EndWith(trailing);
+        assertions.StartWith(empty).And.EndWith(empty);
+        assertions.StartWith(labels, byLabel).And.EndWith(trailingLabels, byLabel);
+
+        var startFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.StartWith((IEnumerable<int>)[2, 3]));
+        Assert.Contains("to start with", startFailure.Message);
+        var endFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.EndWith((IEnumerable<int>)[1, 2]));
+        Assert.Contains("to end with", endFailure.Message);
+        var firstFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.StartWith(2, "the first item"));
+        Assert.Contains("to start with", firstFailure.Message);
+        var lastFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.EndWith(2, "the last item"));
+        Assert.Contains("to end with", lastFailure.Message);
+        var shortSpan = ((int[])[1]).AsSpan().Should();
+        var shortFailure = Assert.ThrowsExactly<AssertionFailedException>(() => shortSpan.StartWith((IEnumerable<int>)[1, 2]));
+        Assert.Contains("to start with", shortFailure.Message);
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => assertions.StartWith((IEnumerable<int>)null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => assertions.EndWith((IEnumerable<int>)null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => assertions.StartWith(labels, null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => assertions.EndWith(labels, null!));
+    }
+
+    [TestMethod]
+    public void Span_ContainmentOverloads_AllVerbs_DelegateAndFail() {
+        int[] values = [1, 2, 3];
+        var assertions = values.AsSpan().Should();
+
+        assertions.Contain(x => x == 2).And.OnlyContain(x => x > 0);
+        assertions.NotContain(9).And.ContainEquivalentOf(2).And.NotContainEquivalentOf(9);
+        assertions.ContainItemsAssignableTo<IComparable>().And.NotContainItemsAssignableTo<IDisposable>();
+        assertions.NotContainNulls(x => x.ToString(CultureInfo.InvariantCulture));
+
+        var predicateFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.Contain(x => x == 9));
+        Assert.Contains("to contain", predicateFailure.Message);
+        var notContainFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.NotContain(2));
+        Assert.Contains("to not contain", notContainFailure.Message);
+        var onlyFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.OnlyContain(x => x < 3));
+        Assert.Contains("to contain only matching items", onlyFailure.Message);
+        Assert.ThrowsExactly<AssertionFailedException>(() => assertions.ContainEquivalentOf(9));
+        Assert.ThrowsExactly<AssertionFailedException>(() => assertions.NotContainEquivalentOf(2));
+        Assert.ThrowsExactly<AssertionFailedException>(() => assertions.NotContainItemsAssignableTo<IComparable>());
+        Assert.ThrowsExactly<ArgumentNullException>(() => assertions.OnlyContain(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => assertions.NotContainNulls((Expression<Func<int, string?>>)null!));
+
+        string?[] names = ["a", null];
+        var nullKeyFailure = Assert.ThrowsExactly<AssertionFailedException>(() => names.AsSpan().Should().NotContainNulls(x => x));
+        Assert.Contains("null", nullKeyFailure.Message);
+    }
+
+    [TestMethod]
+    public void Span_EquivalencyOverloads_AllOverloads_DelegateAndFail() {
+        int[] values = [1, 2, 3];
+        var assertions = values.AsSpan().Should();
+        IEnumerable<int> sameIgnoringOrder = [3, 2, 1];
+        IEnumerable<int> sameInOrder = [1, 2, 3];
+        IEnumerable<int> wrong = [1, 2];
+        IEnumerable<int> wrongOrder = [3, 2, 1];
+        IEnumerable<string> labels = ["1", "2", "3"];
+        IEnumerable<string> wrongLabels = ["1", "2", "4"];
+        int[] repeated = [2, 2, 2];
+
+        assertions.BeEquivalentTo(sameIgnoringOrder).And.Equal(sameInOrder).And.BeEqualTo(sameInOrder);
+        assertions.BeEqualTo(labels, (actual, expectedLabel) => actual.ToString(CultureInfo.InvariantCulture) == expectedLabel);
+        repeated.AsSpan().Should().AllBeEquivalentTo(2);
+
+        var equivalentFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.BeEquivalentTo(wrong));
+        Assert.AreEqual("Expected values.AsSpan() to contain 2 item(s), but found 3.", equivalentFailure.Message);
+        var equalFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.Equal(wrongOrder));
+        Assert.Contains("to equal", equalFailure.Message);
+        var beEqualToFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.BeEqualTo(wrong));
+        Assert.Contains("to equal", beEqualToFailure.Message);
+        var comparerFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.BeEqualTo(wrongLabels, (actual, expectedLabel) => actual.ToString(CultureInfo.InvariantCulture) == expectedLabel));
+        Assert.Contains("to equal", comparerFailure.Message);
+        var allFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.AllBeEquivalentTo(2));
+        Assert.Contains("to be equivalent to", allFailure.Message);
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => assertions.BeEquivalentTo((IEnumerable<int>)null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => assertions.Equal((IEnumerable<int>)null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => assertions.BeEqualTo((IEnumerable<int>)null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => assertions.BeEqualTo(labels, null!));
+    }
 }

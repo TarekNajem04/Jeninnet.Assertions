@@ -126,4 +126,101 @@ public class ClockTests {
         Assert.AreNotSame(parent, replaced);
         Assert.AreSame(parent, AssertionClock.Current);
     }
+
+    [TestMethod]
+    public void NullableDateTime_Windows_AllVerbs_UseInjectedClock() {
+        AssertionClock.Current = new ManualClock(_epoch, TimeSpan.FromHours(2));
+        var utcNow = AssertionClock.Current.UtcNow.UtcDateTime;
+        var localNow = AssertionClock.Current.Now.LocalDateTime;
+        DateTime? utcNear = utcNow.AddMinutes(5);
+        DateTime? utcUnder = utcNow.AddMinutes(4);
+        DateTime? utcOver = utcNow.AddMinutes(6);
+        DateTime? localNear = localNow.AddMinutes(5);
+        DateTime? localUnder = localNow.AddMinutes(4);
+        DateTime? localOver = localNow.AddMinutes(6);
+        DateTime? missing = null;
+        var window = TimeSpan.FromMinutes(5);
+
+        utcNear.Should().BeWithin(window);
+        utcNear.Should().BeAtLeast(window);
+        localNear.Should().BeWithin(window);
+        localNear.Should().BeAtLeast(window);
+        utcUnder.Should().BeLessThan(window);
+        localUnder.Should().BeLessThan(window);
+        utcOver.Should().BeMoreThan(window);
+        localOver.Should().BeMoreThan(window);
+        utcNear.Should().BeExactly(window).After(utcNow);
+        localNear.Should().BeExactly(window).After(localNow);
+
+        using var scope = new AssertionScope();
+        missing.Should().BeWithin(window);
+        missing.Should().BeLessThan(window);
+        missing.Should().BeMoreThan(window);
+        missing.Should().BeAtLeast(window);
+        missing.Should().BeExactly(window);
+        utcNear.Should().BeLessThan(window);
+        localNear.Should().BeMoreThan(window);
+        utcOver.Should().BeWithin(TimeSpan.FromMinutes(4));
+        localUnder.Should().BeAtLeast(window);
+
+        var failures = scope.Discard();
+        Assert.HasCount(9, failures);
+        Assert.AreEqual("Expected missing to be within 00:05:00 of the current moment, but found <null>.", failures[0]);
+        Assert.AreEqual("Expected utcNear to be less than 00:05:00 from the current moment, but found 01/01/2026 00:05:00.", failures[5]);
+        Assert.Contains("Expected localNear to be more than 00:05:00 from the current moment", failures[6]);
+        Assert.AreEqual("Expected utcOver to be within 00:04:00 of the current moment, but found 01/01/2026 00:06:00.", failures[7]);
+        Assert.Contains("Expected localUnder to be at least 00:05:00 from the current moment", failures[8]);
+    }
+
+    [TestMethod]
+    public void NullableDateTimeOffset_Windows_AllVerbs_UseInjectedClock() {
+        AssertionClock.Current = new ManualClock(_epoch, TimeSpan.FromHours(2));
+        var now = AssertionClock.Current.Now;
+        DateTimeOffset? near = now.AddMinutes(5);
+        DateTimeOffset? under = now.AddMinutes(4);
+        DateTimeOffset? over = now.AddMinutes(6);
+        DateTimeOffset? missing = null;
+        var window = TimeSpan.FromMinutes(5);
+
+        near.Should().BeWithin(window);
+        near.Should().BeAtLeast(window);
+        under.Should().BeLessThan(window);
+        over.Should().BeMoreThan(window);
+        near.Should().BeExactly(window).After(now);
+
+        using var scope = new AssertionScope();
+        missing.Should().BeWithin(window);
+        missing.Should().BeLessThan(window);
+        missing.Should().BeMoreThan(window);
+        missing.Should().BeAtLeast(window);
+        missing.Should().BeExactly(window);
+        near.Should().BeLessThan(window);
+        near.Should().BeMoreThan(window);
+        over.Should().BeWithin(window);
+        under.Should().BeAtLeast(window);
+
+        var failures = scope.Discard();
+        Assert.HasCount(9, failures);
+        Assert.AreEqual("Expected missing to be within 00:05:00 of the current moment, but found <null>.", failures[0]);
+        Assert.AreEqual("Expected near to be less than 00:05:00 from the current moment, but found 01/01/2026 02:05:00 +02:00.", failures[5]);
+        Assert.AreEqual("Expected over to be within 00:05:00 of the current moment, but found 01/01/2026 02:06:00 +02:00.", failures[7]);
+    }
+
+    [TestMethod]
+    public void NullableWindows_NegativeWindow_ThrowsArgumentOutOfRange() {
+        DateTime? day = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        DateTimeOffset? offset = _epoch;
+        var negative = TimeSpan.FromSeconds(-1);
+
+        Assert.AreEqual("window", Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => day.Should().BeWithin(negative)).ParamName);
+        Assert.AreEqual("window", Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => day.Should().BeLessThan(negative)).ParamName);
+        Assert.AreEqual("window", Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => day.Should().BeMoreThan(negative)).ParamName);
+        Assert.AreEqual("window", Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => day.Should().BeAtLeast(negative)).ParamName);
+        Assert.AreEqual("window", Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => day.Should().BeExactly(negative)).ParamName);
+        Assert.AreEqual("window", Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => offset.Should().BeWithin(negative)).ParamName);
+        Assert.AreEqual("window", Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => offset.Should().BeLessThan(negative)).ParamName);
+        Assert.AreEqual("window", Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => offset.Should().BeMoreThan(negative)).ParamName);
+        Assert.AreEqual("window", Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => offset.Should().BeAtLeast(negative)).ParamName);
+        Assert.AreEqual("window", Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => offset.Should().BeExactly(negative)).ParamName);
+    }
 }

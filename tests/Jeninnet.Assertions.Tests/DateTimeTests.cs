@@ -10,6 +10,9 @@ namespace Jeninnet.Assertions.Tests;
 public class DateTimeTests {
     private static readonly DateTime _day = new(2026, 5, 10, 8, 30, 0, DateTimeKind.Unspecified);
 
+    [TestCleanup]
+    public void ResetClock() => AssertionClock.Current = SystemClock.Instance;
+
     [TestMethod]
     public void Be_PassAndFail() {
         _day.Should().Be(new DateTime(2026, 5, 10, 8, 30, 0, DateTimeKind.Unspecified));
@@ -155,10 +158,11 @@ public class DateTimeTests {
 
     [TestMethod]
     public void Range_BeWithin_AnchoredAndBare() {
-        var moment = DateTime.UtcNow;
+        var moment = new DateTime(2026, 5, 10, 8, 30, 0, DateTimeKind.Utc);
+        AssertionClock.Current = new ManualClock(new DateTimeOffset(moment), TimeSpan.Zero);
         moment.Should().BeWithin(TimeSpan.FromHours(1)).After(moment.AddMinutes(-30));
         moment.Should().BeWithin(TimeSpan.FromHours(1)).Before(moment.AddMinutes(30));
-        DateTime.UtcNow.Should().BeWithin(TimeSpan.FromDays(1));
+        moment.Should().BeWithin(TimeSpan.FromDays(1));
 
         var ancient = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var ex = Assert.ThrowsExactly<AssertionFailedException>(() => ancient.Should().BeWithin(TimeSpan.FromDays(1)));
@@ -175,10 +179,11 @@ public class DateTimeTests {
 
     [TestMethod]
     public void Range_BeLessThan_PassAndFail() {
-        var moment = DateTime.UtcNow;
+        var moment = new DateTime(2026, 5, 10, 8, 30, 0, DateTimeKind.Utc);
+        AssertionClock.Current = new ManualClock(new DateTimeOffset(moment), TimeSpan.Zero);
         moment.Should().BeLessThan(TimeSpan.FromHours(1)).After(moment.AddMinutes(-30));
         moment.Should().BeLessThan(TimeSpan.FromHours(1)).Before(moment.AddMinutes(30));
-        DateTime.UtcNow.Should().BeLessThan(TimeSpan.FromDays(1));
+        moment.Should().BeLessThan(TimeSpan.FromDays(1));
 
         var ex = Assert.ThrowsExactly<AssertionFailedException>(() => moment.Should().BeLessThan(TimeSpan.FromMinutes(30)).After(moment.AddMinutes(-30)));
         Assert.Contains("to be less than 00:30:00 after", ex.Message);
@@ -228,7 +233,8 @@ public class DateTimeTests {
 
     [TestMethod]
     public void Range_ExclusiveBoundsFailAtAnchor() {
-        var moment = DateTime.UtcNow;
+        var moment = new DateTime(2026, 5, 10, 8, 30, 0, DateTimeKind.Utc);
+        AssertionClock.Current = new ManualClock(new DateTimeOffset(moment), TimeSpan.Zero);
         var withinAfter = Assert.ThrowsExactly<AssertionFailedException>(() => moment.Should().BeWithin(TimeSpan.FromHours(1)).After(moment));
         Assert.Contains("to be within 01:00:00 after", withinAfter.Message);
 
@@ -324,10 +330,11 @@ public class DateTimeTests {
     [TestMethod]
     public void DateTimeOffset_Ranges() {
         var offset = new DateTimeOffset(2026, 5, 10, 8, 30, 0, TimeSpan.FromHours(2));
-        var moment = DateTimeOffset.Now;
+        var moment = new DateTimeOffset(2026, 5, 10, 8, 30, 0, TimeSpan.Zero);
+        AssertionClock.Current = new ManualClock(moment, TimeSpan.Zero);
         moment.Should().BeWithin(TimeSpan.FromHours(1)).After(moment.AddMinutes(-30));
         offset.Should().BeExactly(TimeSpan.FromMinutes(30)).After(new DateTimeOffset(2026, 5, 10, 8, 0, 0, TimeSpan.FromHours(2)));
-        DateTimeOffset.Now.Should().BeWithin(TimeSpan.FromDays(1));
+        moment.Should().BeWithin(TimeSpan.FromDays(1));
 
         var ex = Assert.ThrowsExactly<AssertionFailedException>(() => moment.Should().BeWithin(TimeSpan.FromSeconds(10)).After(moment.AddMinutes(-30)));
         Assert.Contains("to be within 00:00:10 after", ex.Message);
@@ -401,5 +408,124 @@ public class DateTimeTests {
         missing.Should().NotBeOnOrAfter(offset);
         var nullMs = Assert.ThrowsExactly<AssertionFailedException>(() => missing.Should().NotHaveMillisecond(0));
         Assert.AreEqual("Expected missing not to have millisecond 0, but found <null>.", nullMs.Message);
+    }
+
+    [TestMethod]
+    public void DateTimeOffset_Comparisons_AllVerbs_PassAndFail() {
+        var offset = new DateTimeOffset(2026, 5, 10, 8, 30, 0, TimeSpan.FromHours(2));
+        var earlier = offset.AddHours(-1);
+        var later = offset.AddHours(1);
+        var sameInstant = new DateTimeOffset(2026, 5, 10, 9, 30, 0, TimeSpan.FromHours(3));
+
+        offset.Should().BeBefore(later).And.NotBeBefore(earlier);
+        offset.Should().BeOnOrBefore(offset).And.NotBeAfter(offset);
+        offset.Should().BeAfter(earlier).And.NotBeOnOrBefore(earlier);
+        offset.Should().BeOnOrAfter(offset).And.NotBeOnOrAfter(later);
+        offset.Should().Be(sameInstant).And.BeCloseTo(later, TimeSpan.FromHours(1));
+        offset.Should().NotBeCloseTo(later.AddHours(1), TimeSpan.FromHours(1));
+        offset.Should().BeBefore(sameInstant.AddTicks(1));
+
+        using var scope = new AssertionScope();
+        offset.Should().BeBefore(earlier, "the {0} bound is exclusive", "lower");
+        offset.Should().NotBeBefore(later);
+        offset.Should().BeOnOrBefore(earlier);
+        offset.Should().BeAfter(later);
+        offset.Should().NotBeAfter(earlier);
+        offset.Should().BeOnOrAfter(later);
+        offset.Should().NotBeOnOrAfter(offset);
+        offset.Should().NotBeOnOrBefore(offset);
+        offset.Should().BeCloseTo(later.AddHours(1), TimeSpan.FromHours(1));
+        offset.Should().NotBeCloseTo(later, TimeSpan.FromHours(1));
+
+        var failures = scope.Discard();
+        Assert.HasCount(10, failures);
+        Assert.AreEqual("Expected offset to be before 05/10/2026 07:30:00 +02:00, but found 05/10/2026 08:30:00 +02:00 because the lower bound is exclusive.", failures[0]);
+        Assert.AreEqual("Expected offset to be on or after 05/10/2026 09:30:00 +02:00, but found 05/10/2026 08:30:00 +02:00.", failures[5]);
+        Assert.AreEqual("Expected offset to be close to 05/10/2026 10:30:00 +02:00 (±01:00:00), but found 05/10/2026 08:30:00 +02:00.", failures[8]);
+    }
+
+    [TestMethod]
+    public void DateTimeOffset_NullableComparisons_AllVerbs_PassAndFail() {
+        DateTimeOffset? present = new DateTimeOffset(2026, 5, 10, 8, 30, 0, TimeSpan.FromHours(2));
+        DateTimeOffset? missing = null;
+        var earlier = present.Value.AddHours(-1);
+        var later = present.Value.AddHours(1);
+        var sameInstant = new DateTimeOffset(2026, 5, 10, 9, 30, 0, TimeSpan.FromHours(3));
+
+        present.Should().BeBefore(later).And.BeOnOrBefore(sameInstant).And.BeAfter(earlier).And.BeOnOrAfter(present.Value);
+        present.Should().NotBeBefore(earlier).And.NotBeAfter(later).And.NotBeOnOrAfter(later).And.NotBeOnOrBefore(earlier);
+        present.Should().BeCloseTo(later, TimeSpan.FromHours(1)).And.NotBeCloseTo(later.AddHours(1), TimeSpan.FromHours(1));
+        missing.Should().NotBeBefore(later).And.NotBeAfter(later).And.NotBeOnOrAfter(later).And.NotBeOnOrBefore(later).And.NotBeCloseTo(later, TimeSpan.FromHours(1));
+
+        using var scope = new AssertionScope();
+        missing.Should().BeBefore(later);
+        missing.Should().BeOnOrBefore(later);
+        missing.Should().BeAfter(later);
+        missing.Should().BeOnOrAfter(later);
+        missing.Should().BeCloseTo(later, TimeSpan.FromHours(1));
+        present.Should().NotBeBefore(later);
+        present.Should().NotBeAfter(earlier);
+        present.Should().NotBeOnOrAfter(present.Value);
+        present.Should().NotBeOnOrBefore(present.Value);
+        present.Should().NotBeCloseTo(later, TimeSpan.FromHours(1));
+        present.Should().BeCloseTo(later.AddHours(1), TimeSpan.FromHours(1));
+        missing.Should().BeBefore(earlier, "the value is missing");
+
+        var failures = scope.Discard();
+        Assert.HasCount(12, failures);
+        Assert.AreEqual("Expected missing to be before 05/10/2026 09:30:00 +02:00, but found <null>.", failures[0]);
+        Assert.AreEqual("Expected present not to be before 05/10/2026 09:30:00 +02:00, but found 05/10/2026 08:30:00 +02:00.", failures[5]);
+        Assert.AreEqual("Expected missing to be before 05/10/2026 07:30:00 +02:00, but found <null> because the value is missing.", failures[11]);
+    }
+
+    [TestMethod]
+    public void NullableDateTime_Comparisons_RemainingVerbs_PassAndFail() {
+        DateTime? present = _day;
+        DateTime? missing = null;
+        var earlier = _day.AddHours(-1);
+        var later = _day.AddHours(1);
+
+        present.Should().BeOnOrBefore(_day).And.BeAfter(earlier).And.BeOnOrAfter(_day);
+        present.Should().NotBeBefore(earlier).And.NotBeAfter(later).And.NotBeOnOrAfter(later).And.NotBeOnOrBefore(earlier);
+        present.Should().BeCloseTo(later, TimeSpan.FromHours(1)).And.NotBeCloseTo(later.AddHours(1), TimeSpan.FromHours(1));
+        missing.Should().NotBeBefore(later).And.NotBeAfter(later).And.NotBeOnOrAfter(later).And.NotBeOnOrBefore(later).And.NotBeCloseTo(later, TimeSpan.FromHours(1));
+
+        using var scope = new AssertionScope();
+        missing.Should().BeOnOrBefore(later);
+        missing.Should().BeAfter(later);
+        missing.Should().BeOnOrAfter(later);
+        missing.Should().BeCloseTo(later, TimeSpan.FromHours(1));
+        present.Should().NotBeBefore(later);
+        present.Should().NotBeAfter(earlier);
+        present.Should().NotBeOnOrAfter(_day);
+        present.Should().NotBeOnOrBefore(_day);
+        present.Should().NotBeCloseTo(later, TimeSpan.FromHours(1));
+        present.Should().BeCloseTo(later.AddHours(1), TimeSpan.FromHours(1));
+
+        var failures = scope.Discard();
+        Assert.HasCount(10, failures);
+        Assert.AreEqual("Expected missing to be close to 05/10/2026 09:30:00 (±01:00:00), but found <null>.", failures[3]);
+        Assert.AreEqual("Expected present not to be before 05/10/2026 09:30:00, but found 05/10/2026 08:30:00.", failures[4]);
+    }
+
+    [TestMethod]
+    public void CloseTo_NegativePrecision_ThrowsForOffsetAndNullableTypes() {
+        var negative = TimeSpan.FromSeconds(-1);
+        DateTimeOffset offset = new(2026, 5, 10, 8, 30, 0, TimeSpan.FromHours(2));
+        DateTimeOffset? nullableOffset = offset;
+        DateTime? nullableDay = _day;
+
+        var offsetBe = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => offset.Should().BeCloseTo(offset, negative));
+        Assert.AreEqual("precision", offsetBe.ParamName);
+        var offsetNot = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => offset.Should().NotBeCloseTo(offset, negative));
+        Assert.AreEqual("precision", offsetNot.ParamName);
+        var nullableOffsetBe = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => nullableOffset.Should().BeCloseTo(offset, negative));
+        Assert.AreEqual("precision", nullableOffsetBe.ParamName);
+        var nullableOffsetNot = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => nullableOffset.Should().NotBeCloseTo(offset, negative));
+        Assert.AreEqual("precision", nullableOffsetNot.ParamName);
+        var nullableDayBe = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => nullableDay.Should().BeCloseTo(_day, negative));
+        Assert.AreEqual("precision", nullableDayBe.ParamName);
+        var nullableDayNot = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => nullableDay.Should().NotBeCloseTo(_day, negative));
+        Assert.AreEqual("precision", nullableDayNot.ParamName);
     }
 }
