@@ -1,7 +1,7 @@
 # Jeninnet.Assertions.Analyzer
 
 Roslyn analyzer with code fixes that suggests fluent `Should()` assertions over convertible
-MSTest, xUnit, NUnit, Shouldly, and NFluent calls, easing migration to
+MSTest, xUnit, NUnit, Shouldly, NFluent, and AwesomeAssertions calls, easing migration to
 [Jeninnet.Assertions](https://github.com/TarekNajem04/Jeninnet.Assertions).
 
 ## Installation
@@ -37,15 +37,17 @@ Rule IDs use the `JNA` prefix (Jeninnet Assertions).
 | `JNA1007` | Info | `Assert.True(task.IsCompleted)` / `Assert.False(task.IsCompleted)` → `BeCompleted` / `NotBeCompleted` |
 | `JNA2001` | Info | Simple Shouldly verbs: `ShouldBe`, `ShouldNotBe`, `ShouldBeNull`/`ShouldNotBeNull`, `ShouldBeTrue`/`ShouldBeFalse`, `ShouldContain`/`ShouldNotContain`, `ShouldBeEmpty`/`ShouldNotBeEmpty`, `ShouldThrow<T>`/`ShouldNotThrow` → `Be`, `NotBe`, `BeNull`, `BeTrue`, `Contain`, `BeEmpty`, `Throw`, `NotThrow` |
 | `JNA2002` | Info | Simple NFluent chains: `Check.That(x).IsEqualTo`/`IsNotEqualTo`/`IsNull`/`IsNotNull`/`IsTrue`/`IsFalse`/`Contains`/`IsEmpty`/`IsNotEmpty`/`HasSize`, and `Check.ThatCode(code).Throws<T>` → `Be`, `NotBe`, `BeNull`, `BeTrue`, `Contain`, `BeEmpty`, `HaveCount`, `Throw` |
+| `JNA2003` | Info | Simple AwesomeAssertions verbs: `value.Should().Be`/`NotBe`/`BeTrue`/`BeFalse`/`BeNull`/`NotBeNull`/`Contain`/`NotContain`/`BeEmpty`/`NotBeEmpty`/`HaveCount`/`Throw<T>`/`ThrowExactly<T>` in statement position → the same Jeninnet verbs |
 
 Suggestions appear only when the generated code is guaranteed to compile (verified by speculative
-binding); a `message:` argument becomes `because:`. Info severity never breaks
+binding); a `message:` argument or trailing string reason becomes `because:`. Info severity never breaks
 `TreatWarningsAsErrors` builds.
 
 Safety rules worth knowing:
 
 - Tolerance, comparer, culture, and `StringComparison` overloads are left manual.
 - Shouldly and NFluent conversions require a simple call shape: no custom-message overloads, tolerance/comparer arguments, chained `Check.That(...).IsEqualTo(...).And...`, or consumed assertion results. Approval snapshots and `DynamicShould` remain manual.
+- AwesomeAssertions conversions are statement-only and keep only the simple verb shapes above; the `using AwesomeAssertions;` directive is replaced by `using Jeninnet.Assertions;` so the two `Should()` extensions never compete. Tolerance, comparer, culture, custom-message, chained-result (`.And`/`.Which`), approval-snapshot, and `dynamic` shapes remain manual.
 - Exception and type assertions are converted only in statement position: the framework call returns the
   exception/typed value, while the fluent call returns an assertion object. Exact-throw frameworks
   (xUnit/NUnit `Throws`, MSTest `ThrowsException`) map to `ThrowExactly`; Shouldly `ShouldThrow` and
@@ -58,9 +60,9 @@ Safety rules worth knowing:
 ## Migrating from other assertion libraries
 
 The analyzer rewrites simple calls from MSTest, xUnit, and NUnit (`JNA1001`–`JNA1007`), plus simple
-Shouldly (`JNA2001`) and NFluent (`JNA2002`) shapes: equality, null/boolean, containment, emptiness,
-NFluent size, and statement-position throw. AwesomeAssertions and FluentAssertions still use the manual
-maps in the
+Shouldly (`JNA2001`), NFluent (`JNA2002`), and AwesomeAssertions (`JNA2003`) shapes: equality,
+null/boolean, containment, emptiness, fluent `HaveCount`, and statement-position throw. FluentAssertions
+and the remaining AwesomeAssertions shapes still use the manual maps in the
 [migration playbook](https://github.com/TarekNajem04/Jeninnet.Assertions/blob/main/docs/en/10-migration.md)
 ([العربية](https://github.com/TarekNajem04/Jeninnet.Assertions/blob/main/docs/ar/10-migration.md)).
 

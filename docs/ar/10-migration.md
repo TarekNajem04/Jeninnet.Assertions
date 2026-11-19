@@ -2,7 +2,7 @@
 
 # دليل الهجرة — من التوكيدات الكلاسيكية إلى <code dir="ltr">Should()</code>
 
-هذا الدليل رفيق [الفصل 10](10-ecosystem.md). يشرح محلِّل Roslyn الاختياري (<code dir="ltr">Jeninnet.Assertions.Analyzer</code>) عبر كل إطار يفهمه، ويُظهر إعادة الكتابة التي ينتجها، ويسرد ما يتركه للتحويل اليدوي. والمقصود هجرة تُنفَّذ اقتراحًا اقتراحًا ويمكن مراجعة كل فرق فيها، لا استبدالًا جماعيًّا يتعذّر تتبّعه. أما الأقسام اللاحقة فتعيّن Shouldly وNFluent وAwesomeAssertions/FluentAssertions يدويًّا، بما في ذلك الأشكال التي لا يجوز ترجمتها واحدًا لواحد.
+هذا الدليل رفيق [الفصل 10](10-ecosystem.md). يشرح محلِّل Roslyn الاختياري (<code dir="ltr">Jeninnet.Assertions.Analyzer</code>) عبر كل إطار يفهمه، ويُظهر إعادة الكتابة التي ينتجها، ويسرد ما يتركه للتحويل اليدوي. والمقصود هجرة تُنفَّذ اقتراحًا اقتراحًا ويمكن مراجعة كل فرق فيها، لا استبدالًا جماعيًّا يتعذّر تتبّعه. أما الأقسام اللاحقة فتعيّن Shouldly وNFluent وAwesomeAssertions/FluentAssertions، بما في ذلك الأشكال التي لا يجوز ترجمتها واحدًا لواحد؛ والمجموعة البسيطة في موضع العبارة من مكتبات النظراء الثلاث مؤتمتة.
 
 وشرطا كل اقتراح واضحان: أن يترجم الكود الناتج، وأن تكون دلالته هي دلالة الأصل. والشرط الأول وحده لا يكفي؛ فالتحويل الذي يترجم ويغيّر الدلالة يعبر فحص البناء ثم يظهر أثره بعد الالتزام: توكيد ينجح لأنه يقارن أوسع مما كان الأصل يقارنه، أو يفشل عند أول قيمة حدّية كانت القاعدة القديمة تعالجها علاجًا آخر. ولهذا اقتصرت الاقتراحات على صيغ محدَّدة يمكن إثبات تكافؤها واحدةً واحدة، وما لا يمكن إثباته لا يُقترح فيه شيء ويحوَّل يدويًّا مع مراجعة.
 
@@ -18,7 +18,7 @@ dotnet add package Jeninnet.Assertions.Analyzer
 
 </div>
 
-يبلِّغ عن تسعة تشخيصات بمستوى <code dir="ltr">Info</code> ويقدّم إصلاحًا لكلٍّ منها (البادئة <code dir="ltr">JNA</code> تعني Jeninnet Assertions):
+يبلِّغ عن عشرة تشخيصات بمستوى <code dir="ltr">Info</code> ويقدّم إصلاحًا لكلٍّ منها (البادئة <code dir="ltr">JNA</code> تعني Jeninnet Assertions):
 
 - **<code dir="ltr">JNA1001</code>** — المساواة: <code dir="ltr">Assert.AreEqual</code> / <code dir="ltr">AreNotEqual</code>، وxUnit <code dir="ltr">Assert.Equal</code> / <code dir="ltr">NotEqual</code>، وNUnit <code dir="ltr">Assert.That(actual, Is.EqualTo(...))</code>.
 - **<code dir="ltr">JNA1002</code>** — الشروط: <code dir="ltr">Assert.IsTrue</code> / <code dir="ltr">IsFalse</code> / <code dir="ltr">IsNull</code> / <code dir="ltr">IsNotNull</code>، وxUnit <code dir="ltr">Assert.True</code> / <code dir="ltr">False</code> / <code dir="ltr">Null</code> / <code dir="ltr">NotNull</code>، وNUnit <code dir="ltr">Assert.That(actual, Is.True / False / Null / Not.Null)</code>.
@@ -29,6 +29,7 @@ dotnet add package Jeninnet.Assertions.Analyzer
 - **<code dir="ltr">JNA1007</code>** — حالة المهمة: <code dir="ltr">Assert.True(task.IsCompleted)</code> / <code dir="ltr">Assert.False(task.IsCompleted)</code>.
 - **<code dir="ltr">JNA2001</code>** — أفعال Shouldly البسيطة: <code dir="ltr">ShouldBe</code> و<code dir="ltr">ShouldNotBe</code> و<code dir="ltr">ShouldBeNull</code>/<code dir="ltr">ShouldNotBeNull</code> و<code dir="ltr">ShouldBeTrue</code>/<code dir="ltr">ShouldBeFalse</code> و<code dir="ltr">ShouldContain</code>/<code dir="ltr">ShouldNotContain</code> و<code dir="ltr">ShouldBeEmpty</code>/<code dir="ltr">ShouldNotBeEmpty</code>، و<code dir="ltr">ShouldThrow&lt;T&gt;</code>/<code dir="ltr">ShouldNotThrow</code> في موضع العبارة.
 - **<code dir="ltr">JNA2002</code>** — سلاسل NFluent البسيطة: <code dir="ltr">Check.That(x).IsEqualTo</code>/<code dir="ltr">IsNotEqualTo</code>/<code dir="ltr">IsNull</code>/<code dir="ltr">IsNotNull</code>/<code dir="ltr">IsTrue</code>/<code dir="ltr">IsFalse</code>/<code dir="ltr">Contains</code>/<code dir="ltr">IsEmpty</code>/<code dir="ltr">IsNotEmpty</code>/<code dir="ltr">HasSize</code>، و<code dir="ltr">Check.ThatCode(code).Throws&lt;T&gt;</code>، كلها في موضع العبارة.
+- **<code dir="ltr">JNA2003</code>** — أفعال AwesomeAssertions البسيطة في موضع العبارة: <code dir="ltr">value.Should().Be</code>/<code dir="ltr">NotBe</code> و<code dir="ltr">BeTrue</code>/<code dir="ltr">BeFalse</code> و<code dir="ltr">BeNull</code>/<code dir="ltr">NotBeNull</code> و<code dir="ltr">Contain</code>/<code dir="ltr">NotContain</code> و<code dir="ltr">BeEmpty</code>/<code dir="ltr">NotBeEmpty</code> و<code dir="ltr">HaveCount</code> و<code dir="ltr">Throw&lt;T&gt;</code>/<code dir="ltr">ThrowExactly&lt;T&gt;</code>.
 
 المستوى <code dir="ltr">Info</code> لا يُفشل البناء أبدًا، فالهجرة قرارك دائمًا.
 
@@ -36,7 +37,7 @@ dotnet add package Jeninnet.Assertions.Analyzer
 
 - **استدعاء واحد في كل مرة:** ضع المؤشر على الاستدعاء واقبل إصلاح المصباح (<code dir="ltr">Convert to 'Be'</code>). يصبح المستقبِل <code dir="ltr">Should()</code> ويُنقل سبب الرسالة إلى <code dir="ltr">because</code>.
 - **ملف أو مشروع كامل:** استخدم **إصلاح الكل** في قائمة النطاق (مستند / مشروع / حل). تُطبَّق الإصلاحات دفعةً واحدة.
-- **تُضاف <code dir="ltr">using</code> نيابةً عنك:** يُدرِج الإصلاح <code dir="ltr">using Jeninnet.Assertions;</code> عند غيابها.
+- **تُدار <code dir="ltr">using</code> نيابةً عنك:** يُدرِج الإصلاح <code dir="ltr">using Jeninnet.Assertions;</code> عند غيابها. أمّا في <code dir="ltr">JNA2003</code> فيُستبدل <code dir="ltr">using AwesomeAssertions;</code> بها، لأن الإبقاء على مساحتي الاسم يجعل <code dir="ltr">Should()</code> ملتبسًا.
 
 ## 3. الجدول المرجعي
 
@@ -113,8 +114,8 @@ dotnet add package Jeninnet.Assertions.Analyzer
 - **<code dir="ltr">Exception</code> المجرّد** — يبقى <code dir="ltr">Assert.Throws&lt;Exception&gt;</code> يدويًّا لأن عقد الاستثناء المقصود غامض.
 - **احتواء القواميس** — يحتاج <code dir="ltr">Contains</code> في القاموس إلى <code dir="ltr">ContainKey</code>/<code dir="ltr">ContainValue</code>، لذا لا يُحوَّل إلى <code dir="ltr">Contain</code>.
 - **أدوات اللقطات** — لـ<code dir="ltr">ShouldMatchApproved</code>/<code dir="ltr">Verify</code> دلالات اعتماد مختلفة ولا تُحوَّل أبدًا.
-- **سلاسل النظراء والقيود المركّبة** — تُترك <code dir="ltr">Check.That(x).IsEqualTo(y).And...</code> وسلاسل <code dir="ltr">Which</code> و<code dir="ltr">ShouldBeOneOf</code>/<code dir="ltr">ShouldBeOfType&lt;T&gt;</code> يدوية لأن اختيار الحمولة أو نوع النتيجة أو سلوك الاختصار يتغيّر.
-- **رسائل وسماحات النظراء** — لا تُعاد كتابة حمولات الرسالة/السماحية/المقارن/الثقافة في Shouldly/NFluent؛ أضف <code dir="ltr">because:</code> بعد مراجعة العقد.
+- **سلاسل النظراء والقيود المركّبة** — تُترك <code dir="ltr">Check.That(x).IsEqualTo(y).And...</code> وسلاسل <code dir="ltr">Which</code> وسلاسل AwesomeAssertions <code dir="ltr">.And</code>/<code dir="ltr">.Which</code> و<code dir="ltr">ShouldBeOneOf</code>/<code dir="ltr">ShouldBeOfType&lt;T&gt;</code> يدوية لأن اختيار الحمولة أو نوع النتيجة أو سلوك الاختصار يتغيّر.
+- **رسائل وسماحات النظراء** — لا تُعاد كتابة حمولات الرسالة (عدا سلسلة <code dir="ltr">because</code> الأخيرة)/السماحية/المقارن/الثقافة في Shouldly/NFluent/AwesomeAssertions؛ أضف <code dir="ltr">because:</code> بعد مراجعة العقد.
 - **المستقبِلات الحرفية** — <code dir="ltr">Assert.AreEqual("a", "b")</code> لا تملك تعبير موضوع لربط <code dir="ltr">Should()</code> به.
 - **التوكيدات مُرجِعة القيمة** — لا تُقترح تحويلات تقتضي تغيير نوع قيمة.
 
@@ -176,7 +177,7 @@ dotnet add package Jeninnet.Assertions.Analyzer
 
 AwesomeAssertions (AA) شوكة مجتمعية من FluentAssertions (FA). وAA بترخيص Apache-2.0. أما FA 7.x وما قبلها فبترخيص Apache-2.0 أيضًا؛ وFA 8 وما بعدها تستخدم Xceed Community License — مجانية للاستخدام غير التجاري، ويتطلب الاستخدام التجاري ترخيصًا مدفوعًا من Xceed. وJeninnet بترخيص MIT ومستقلة عن كلتيهما.
 
-تتبع واجهة AA إصدار FA 7.x عن قرب، فتنطبق مادة الهجرة الموجّهة إلى FA في [الفصل 10](10-ecosystem.md). والفروق الميكانيكية هي:
+تتبع واجهة AA إصدار FA 7.x عن قرب، فتنطبق مادة الهجرة الموجّهة إلى FA في [الفصل 10](10-ecosystem.md). ويؤتمت <code dir="ltr">JNA2003</code> المجموعة البسيطة في موضع العبارة: المساواة، والقيم المنطقية، وnull، واحتواء النص/المجموعة، والفراغ، و<code dir="ltr">HaveCount</code>، و<code dir="ltr">Throw&lt;T&gt;</code>/<code dir="ltr">ThrowExactly&lt;T&gt;</code>، مع نقل سلسلة <code dir="ltr">because</code> الأخيرة واستبدال <code dir="ltr">using AwesomeAssertions;</code> بـ<code dir="ltr">using Jeninnet.Assertions;</code>. أما حمولات السماحية والمقارن والثقافة والرسائل المخصّصة وسلاسل <code dir="ltr">.And</code>/<code dir="ltr">.Which</code> وأدوات اللقطات و<code dir="ltr">dynamic</code> فتبقى يدوية. والفروق الميكانيكية المتبقية هي:
 
 - **الحزمة ومساحة الأسماء.** كان AA 8.x بديلًا مباشرًا يحتفظ بمساحة اسم <code dir="ltr">FluentAssertions</code> واسم التجميع نفسه. أما AA 9 فغيّر كليهما إلى <code dir="ltr">AwesomeAssertions</code>. في الحالتين استبدل <code dir="ltr">using</code> بـ<code dir="ltr">using Jeninnet.Assertions;</code>.
 - **بيانات الامتداد.** يملك AA <code dir="ltr">[CustomAssertion]</code> على الطرق، و<code dir="ltr">[CustomAssertions]</code> على الأصناف، و<code dir="ltr">[CustomAssertionsAssembly]</code> على التجميعات. ويملك Jeninnet <code dir="ltr">[CustomAssertion]</code> و<code dir="ltr">[CustomAssertionsAssembly]</code>؛ ولا يوجد مقابل على مستوى الصنف بعد، فوسم كل طريقة مخصصة.

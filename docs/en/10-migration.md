@@ -1,6 +1,6 @@
 # Migration Playbook — From Classic Asserts to `Should()`
 
-This playbook is the companion to [Chapter 10](10-ecosystem.md). It walks the optional Roslyn analyzer (`Jeninnet.Assertions.Analyzer`) through every framework it understands, shows the exact rewrite it produces, and lists what it deliberately leaves for you. The intent is a mechanical, reviewable migration — not a blind rewrite. The later sections map Shouldly, NFluent, and AwesomeAssertions/FluentAssertions by hand, including the shapes that must not be translated one-to-one.
+This playbook is the companion to [Chapter 10](10-ecosystem.md). It walks the optional Roslyn analyzer (`Jeninnet.Assertions.Analyzer`) through every framework it understands, shows the exact rewrite it produces, and lists what it deliberately leaves for you. The intent is a mechanical, reviewable migration — not a blind rewrite. The later sections map Shouldly, NFluent, and AwesomeAssertions/FluentAssertions, including the shapes that must not be translated one-to-one; the simple statement-position subset of all three peer libraries is automated.
 
 ## 1. Turn the analyzer on
 
@@ -10,7 +10,7 @@ The analyzer ships as a separate, `netstandard2.0` package that loads in every R
 dotnet add package Jeninnet.Assertions.Analyzer
 ```
 
-It reports nine `Info` diagnostics and offers a code fix for each (the `JNA` prefix stands for Jeninnet Assertions):
+It reports ten `Info` diagnostics and offers a code fix for each (the `JNA` prefix stands for Jeninnet Assertions):
 
 - **`JNA1001`** — equality: `Assert.AreEqual` / `AreNotEqual`, xUnit `Assert.Equal` / `NotEqual`, NUnit `Assert.That(actual, Is.EqualTo(...))`.
 - **`JNA1002`** — conditions: `Assert.IsTrue` / `IsFalse` / `IsNull` / `IsNotNull`, xUnit `Assert.True` / `False` / `Null` / `NotNull`, NUnit `Assert.That(actual, Is.True / False / Null / Not.Null)`.
@@ -21,6 +21,7 @@ It reports nine `Info` diagnostics and offers a code fix for each (the `JNA` pre
 - **`JNA1007`** — task state: `Assert.True(task.IsCompleted)` / `Assert.False(task.IsCompleted)`.
 - **`JNA2001`** — simple Shouldly verbs: `ShouldBe`, `ShouldNotBe`, `ShouldBeNull`/`ShouldNotBeNull`, `ShouldBeTrue`/`ShouldBeFalse`, `ShouldContain`/`ShouldNotContain`, `ShouldBeEmpty`/`ShouldNotBeEmpty`, and statement-position `ShouldThrow<T>`/`ShouldNotThrow`.
 - **`JNA2002`** — simple NFluent chains: `Check.That(x).IsEqualTo`/`IsNotEqualTo`/`IsNull`/`IsNotNull`/`IsTrue`/`IsFalse`/`Contains`/`IsEmpty`/`IsNotEmpty`/`HasSize`, and `Check.ThatCode(code).Throws<T>`, all in statement position.
+- **`JNA2003`** — simple AwesomeAssertions statement verbs: `value.Should().Be`/`NotBe`, `BeTrue`/`BeFalse`, `BeNull`/`NotBeNull`, `Contain`/`NotContain`, `BeEmpty`/`NotBeEmpty`, `HaveCount`, and `Throw<T>`/`ThrowExactly<T>`.
 
 `Info` never fails a build, so the migration is always your decision.
 
@@ -28,7 +29,7 @@ It reports nine `Info` diagnostics and offers a code fix for each (the `JNA` pre
 
 - **One call at a time:** put the caret on the call and accept the lightbulb fix (`Convert to 'Be'`). The receiver becomes `Should()` and the reason argument is carried over as `because`.
 - **A whole file or project:** use **Fix All** in the fix scope menu (Document / Project / Solution). Fixes are batched and applied together.
-- **`using` is added for you:** the code fix inserts `using Jeninnet.Assertions;` when it is missing.
+- **`using` is managed for you:** the code fix inserts `using Jeninnet.Assertions;` when it is missing. For `JNA2003` it *replaces* `using AwesomeAssertions;`, because keeping both namespaces would make `Should()` ambiguous.
 
 ## 3. Cheat sheet
 
@@ -105,8 +106,8 @@ The analyzer only offers a fix when the generated call is guaranteed to compile 
 - **Plain `Exception`** — `Assert.Throws<Exception>` is left manual because the intended exception contract is unclear.
 - **Dictionary containment** — dictionary `Contains` needs `ContainKey`/`ContainValue`, so it is not mapped to `Contain`.
 - **Snapshot tools** — `ShouldMatchApproved`/`Verify` have different approval semantics and are never converted.
-- **Peer chaining and composite shapes** — `Check.That(x).IsEqualTo(y).And...`, NFluent `Which` chains, and Shouldly `ShouldBeOneOf`/`ShouldBeOfType<T>` are left manual because overload selection, result type, or short-circuit behavior changes.
-- **Peer custom messages and tolerances** — Shouldly/NFluent message, tolerance, comparer, and culture overloads are not rewritten; add `because:` only after reviewing the contract.
+- **Peer chaining and composite shapes** — `Check.That(x).IsEqualTo(y).And...`, NFluent `Which` chains, AwesomeAssertions `.And`/`.Which` chains, and Shouldly `ShouldBeOneOf`/`ShouldBeOfType<T>` are left manual because overload selection, result type, or short-circuit behavior changes.
+- **Peer custom messages and tolerances** — Shouldly/NFluent/AwesomeAssertions message (other than a trailing `because` string), tolerance, comparer, and culture overloads are not rewritten; add `because:` only after reviewing the contract.
 - **Literal receivers** — `Assert.AreEqual("a", "b")` has no subject expression to anchor `Should()`.
 - **Value-returning asserts** — conversions that would need to change a value's type are never proposed.
 
@@ -166,7 +167,7 @@ NFluent centers on `Check.That(subject).*`; replace the root with `subject.Shoul
 
 AwesomeAssertions (AA) is a community fork of FluentAssertions (FA). AA is Apache-2.0. FA 7.x and earlier are also Apache-2.0; FA 8 and later use the Xceed Community License — free for non-commercial use, with commercial use requiring a paid Xceed license. Jeninnet is MIT and independent of both.
 
-The AA API follows FA 7.x closely, so the FA-oriented migration material in [Chapter 10](10-ecosystem.md) still applies. The mechanical differences are:
+The AA API follows FA 7.x closely, so the FA-oriented migration material in [Chapter 10](10-ecosystem.md) still applies. `JNA2003` automates the simple statement-position subset: equality, boolean, null, string/collection containment, emptiness, `HaveCount`, and `Throw<T>`/`ThrowExactly<T>`, carrying a trailing `because` string across and replacing the `using AwesomeAssertions;` directive with `using Jeninnet.Assertions;`. Tolerance, comparer, culture, custom-message, chained-result (`.And`/`.Which`), approval-snapshot, and `dynamic` shapes stay manual. The remaining mechanical differences are:
 
 - **Package and namespace.** AA 8.x was a drop-in that kept the `FluentAssertions` namespace and assembly name. AA 9 renamed both to `AwesomeAssertions`. In either case, replace the `using` with `using Jeninnet.Assertions;`.
 - **Extension metadata.** AA has `[CustomAssertion]` on methods, `[CustomAssertions]` on classes, and `[CustomAssertionsAssembly]` on assemblies. Jeninnet has `[CustomAssertion]` and `[CustomAssertionsAssembly]`; there is no class-level equivalent yet, so mark each custom method.

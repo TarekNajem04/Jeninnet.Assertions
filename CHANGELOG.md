@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Analyzer peer migration: `JNA2003` rewrites simple AwesomeAssertions statement-position verbs
+  (`Be`/`NotBe`, `BeTrue`/`BeFalse`, `BeNull`/`NotBeNull`, `Contain`/`NotContain`,
+  `BeEmpty`/`NotBeEmpty`, `HaveCount`, `Throw<T>`/`ThrowExactly<T>`) with the same speculative
+  binding, trailing-`because` carrying, and Fix All machinery. The code fix replaces
+  `using AwesomeAssertions;` with `using Jeninnet.Assertions;` so the two `Should()` extensions never
+  compete. Tolerance, comparer, culture, custom-message, chained-result, approval-snapshot, and
+  `dynamic` shapes remain manual.
+
 ## [1.2.0.0] - 2026-11-15
 
 ### Added
