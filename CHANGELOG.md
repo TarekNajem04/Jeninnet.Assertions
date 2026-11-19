@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   They run after explicit scrubbers and the machine/user/GUID shortcuts, in registration order;
   undefined variables and unmatched prefixes or patterns are no-ops.
 
+### Changed
+
+- Refreshed the BenchmarkDotNet tables in the README and chapter 9 to a .NET 11 measurement
+  (2026-11-19, commit `d9ad638`). The benchmark project now uses BenchmarkDotNet 0.16.0-preview.2 —
+  benchmark-only tooling and the first release that recognizes `net11.0` — with an awaited `RunAsync`
+  entry point. No library dependency or allocation threshold changed.
+
 ## [1.2.0.0] - 2026-11-15
 
 ### Added

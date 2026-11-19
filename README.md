@@ -177,8 +177,8 @@ current source — `.\scripts\badges\generate.ps1` builds the library, runs the 
 - **Measured performance** — a tested invariant guarantees hot verbs (`Be`, `BeTrue`, `Contain`, `HaveCount`)
   allocate only 56–128 B for the success path (656 B inside an `AssertionScope`) in Release builds, while failures
   pay for full diagnostics (1.2–2.2 KB for the measured scalar verbs); published BenchmarkDotNet numbers and a
-  weekly advisory workflow keep the larger picture honest, so rich messages never tax green tests. The table below
-  is a recorded .NET 10 baseline; it is not a .NET 11 measurement.
+  weekly advisory workflow keep the larger picture honest, so rich messages never tax green tests. The tables below
+  are a .NET 11 measurement recorded on 2026-11-19 (commit `d9ad638`); the full environment is noted in the section.
 - **Extensible** — custom formatters, global configuration, assembly-level engine initializers,
   custom equivalency steps/plans/rules, and marker discovery for extension assemblies.
 - **Architecture as assertions** — reflection-level layer rules (`NotDependOn`, `OnlyDependOn`,
@@ -625,28 +625,31 @@ Green tests should stay cheap, so the success path formats no failure message. `
 
 | Scenario | Mean | Allocated |
 |---|---:|---:|
-| `Be` (int) success / failure | 4.3 ns / 2.8 μs | 32 B / 664 B |
-| `Be` (string) success / failure | 5.0 ns / 3.2 μs | 32 B / 1,160 B |
-| `BeTrue` success / failure | 4.0 ns / 2.5 μs | 32 B / 592 B |
-| `HaveCount` success | 24.4 ns | 104 B |
-| `AssertionScope` success / 10 failures | 116–120 ns / 3.4 μs | 488 B / 5,496 B |
-| `BeEquivalentTo` small graph / 500 objects | 1.9 μs / 1.1 ms | 3.66 KB / 2.25 MB |
-| `MatchSnapshot` + scrubber (file IO) | 330 μs | 14.9 KB |
+| `Be` (int) success / failure | 7.4 ns / 3.2 μs | 32 B / 688 B |
+| `Be` (string) success / failure | 8.7 ns / 3.8 μs | 32 B / 1,136 B |
+| `BeTrue` success / failure | 7.8 ns / 3.0 μs | 32 B / 568 B |
+| `Contain` (string) success | 16.8 ns | 32 B |
+| `Contain` (collection) success | 16.1 ns | 32 B |
+| `HaveCount` success | 27.3 ns | 104 B |
+| `Throw` success | 2.3 μs | 384 B |
+| `AssertionScope` success / 10 failures | 117–127 ns / 3.5 μs | 504 B / 5,512 B |
+| `BeEquivalentTo` small graph / 500 objects | 2.7 μs / 1.5 ms | 3.61 KB / 2.14 MB |
+| `MatchSnapshot` + scrubber (file IO) | 356 μs | 15.36 KB |
 
 The same run compares the hot success path with the free peer libraries (mean / allocated):
 
 | Scenario | Jeninnet | AwesomeAssertions 9.6 | Shouldly 4.3 | NFluent 3.1 |
 |---|---:|---:|---:|---:|
-| `Be` (int) | **4.3 ns / 32 B** | 139.7 ns / 808 B | 60.5 ns / 304 B | 155.1 ns / 800 B |
-| `Be` (string) | **5.0 ns / 32 B** | 154.0 ns / 888 B | 719.0 ns / 992 B | 947.5 ns / 1,856 B |
-| `BeTrue` | 4.0 ns / 32 B | 121.0 ns / 664 B | **0.9 ns / 0 B** | 89.9 ns / 568 B |
-| `Contain` (string) | **14.7 ns / 32 B** | 114.3 ns / 624 B | 31.2 ns / 96 B | 359.5 ns / 1,112 B |
-| `HaveCount` | **24.4 ns / 104 B** | 186.9 ns / 1,048 B | 61.8 ns / 304 B | 262.4 ns / 896 B |
-| `AssertionScope` | **116 ns / 488 B** | 360 ns / 1,480 B | 125 ns / 496 B¹ | 471 ns / 1,880 B² |
+| `Be` (int) success | **7.4 ns / 32 B** | 178.3 ns / 776 B | 157.1 ns / 288 B | 207.5 ns / 792 B |
+| `Be` (string) success | **8.7 ns / 32 B** | 144.9 ns / 856 B | 1,315.7 ns / 984 B | 2,640.4 ns / 1.8 KB |
+| `BeTrue` success | 7.8 ns / 32 B | 136.1 ns / 632 B | **4.7 ns / 0 B** | 311.5 ns / 560 B |
+| `Contain` (string) success | **16.8 ns / 32 B** | 150.6 ns / 592 B | 87.0 ns / 88 B | 1,068.7 ns / 1.1 KB |
+| `HaveCount` success | **27.3 ns / 104 B** | 383.9 ns / 992 B | 61.1 ns / 288 B | 824.7 ns / 872 B |
+| `AssertionScope` success | 117 ns / 504 B | 915 ns / 1.41 KB | **104 ns / 472 B**¹ | 1,106 ns / 1.82 KB² |
 
-¹ Shouldly uses `ShouldSatisfyAllConditions`; ² NFluent has no aggregating scope and is measured as two fail-fast checks. The full failure table, environment, and caveats are in [chapter 9](docs/en/09-engine-room.md#97-performance-and-release-verification). Hot-verb, scope, and peer rows are from the 2026-11-15 run; equivalency and snapshot rows are from the earlier engine run.
+¹ Shouldly uses `ShouldSatisfyAllConditions`; ² NFluent has no aggregating scope and is measured as two fail-fast checks. The full failure table, environment, and caveats are in [chapter 9](docs/en/09-engine-room.md#97-performance-and-release-verification). All rows are from the 2026-11-19 .NET 11 run at commit `d9ad638`.
 
-Baseline measurement (not a .NET 11 result): Windows 11, Intel Core i7-8850H (2.60 GHz, 6 physical/12 logical cores), .NET SDK 10.0.404, .NET 10.0.15, X64 RyuJIT, BenchmarkDotNet 0.15.8, 3 warmup + 5 iterations. Treat them as order-of-magnitude. The library itself supports `net11.0`; rerun the command below on the .NET 11 SDK for current numbers.
+Measured on 2026-11-19 at commit `d9ad638`: Windows 11 (10.0.26300.9974), Intel Core i7-8850H (2.60 GHz, 6 physical/12 logical cores), 31.34 GB RAM, .NET SDK 11.0.100, .NET 11.0.0 (11.0.26.53018), X64 RyuJIT x86-64-v3, Concurrent Workstation GC, BenchmarkDotNet 0.16.0-preview.2, 3 warmup + 5 iterations, 44 benchmarks. Treat them as order-of-magnitude, not a cross-machine verdict. BenchmarkDotNet 0.16.0-preview.2 is the first release that recognizes the `net11.0` moniker (0.15.8 throws during validation); it is benchmark-only tooling and not a library dependency.
 
 ```powershell
 dotnet run --project benchmarks/Jeninnet.Assertions.Benchmarks/Jeninnet.Assertions.Benchmarks.csproj -c Release -- --filter '*' --exporters github
