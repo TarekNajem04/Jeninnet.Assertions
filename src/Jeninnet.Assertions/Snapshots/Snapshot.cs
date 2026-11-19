@@ -66,6 +66,10 @@ internal static class Snapshot {
             received = SnapshotOptions.ScrubGuids(received);
         }
 
+        foreach(var scrubber in options.OrderedScrubbers) {
+            received = scrubber(received);
+        }
+
         var stored = SnapshotComparison.FormatForStorage(received, options, fileExtension);
         var verifiedPath = Path.Combine(directory, name + ".verified" + fileExtension);
         var receivedPath = Path.Combine(directory, name + ".received" + fileExtension);

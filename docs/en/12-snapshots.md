@@ -36,10 +36,20 @@ node.Should().MatchSnapshot("payload", directory, options => options
     .IgnoreMembersNamed("etag")
     .ScrubMachineName()
     .ScrubGuid()
+    .ScrubEnvironmentVariable("BUILD_TOKEN")
+    .ScrubPathPrefix("C:/build")
+    .ScrubRegex("id-[0-9]+", "<id>")
     .AddScrubber(text => text.Replace("42", "<n>", StringComparison.Ordinal)));
 ```
 
-`ScrubMachineName()` replaces the current machine name with `<machine>`, `ScrubUserName()` replaces the user name with `<user>`, and `ScrubGuid()` replaces hyphenated GUIDs with `<guid>`. These convenience scrubbers run after explicitly registered scrubbers, in the fixed order machine, user, GUID, so an explicit transformation always sees the original text first.
+`ScrubMachineName()` replaces the current machine name with `<machine>`, `ScrubUserName()` replaces the user name with `<user>`, and `ScrubGuid()` replaces hyphenated GUIDs with `<guid>`. `ScrubEnvironmentVariable("BUILD_TOKEN")` masks a defined, non-empty variable with `<env:BUILD_TOKEN>`, `ScrubPathPrefix("C:/build")` masks that prefix with `<path>` whether the text uses `/` or `\`, and `ScrubRegex("id-[0-9]+", "<id>")` replaces every match. The first two accept an optional custom replacement; `ScrubRegex` requires one.
+
+```
+Before: token=abc123; file=C:\build\out
+After:  token=<env:BUILD_TOKEN>; file=<path>\out
+```
+
+Scrubber order is fixed: explicit `Scrub`/`AddScrubber` first, then machine, user, GUID, then the environment/path/regex shortcuts in registration order. An undefined or empty variable and an unmatched prefix or pattern are no-ops. A null or blank variable name or path prefix, a null/blank/invalid regex pattern, or a null/empty replacement throws when the option is configured. Regex matching uses a one-second timeout, so a pathological pattern cannot stall a test run.
 
 `IgnoreJsonProperty("$.metadata.timestamp")` removes one property path before scrubbing and comparison; `IgnoreMembersNamed("etag", "timestamp")` removes matching property names at every depth. Only property paths are supported (no array indexes or wildcards). A missing path or name is a no-op, and invalid JSON is left unchanged. `UseProjectRelativeDirectory()` resolves the default folder from the nearest `*.csproj` as `<projectDir>/__snapshots__`; without a project file it falls back to the caller-relative folder, and an explicit snapshots directory always wins. Project lookups are cached per caller directory.
 

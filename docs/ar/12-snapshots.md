@@ -48,12 +48,26 @@ node.Should().MatchSnapshot("payload", directory, options => options
     .IgnoreMembersNamed("etag")
     .ScrubMachineName()
     .ScrubGuid()
+    .ScrubEnvironmentVariable("BUILD_TOKEN")
+    .ScrubPathPrefix("C:/build")
+    .ScrubRegex("id-[0-9]+", "<id>")
     .AddScrubber(text => text.Replace("42", "<n>", StringComparison.Ordinal)));
 ```
 
 </div>
 
-يستبدل <code dir="ltr">ScrubMachineName()</code> اسم الجهاز الحالي بـ<code dir="ltr">&lt;machine&gt;</code>، ويستبدل <code dir="ltr">ScrubUserName()</code> اسم المستخدم بـ<code dir="ltr">&lt;user&gt;</code>، ويستبدل <code dir="ltr">ScrubGuid()</code> كل GUID بصيغة شرطية بـ<code dir="ltr">&lt;guid&gt;</code>. وتُطبَّق هذه الاختصارات **بعد** scrubbers المسجَّلة صراحةً، بالترتيب الثابت: الجهاز ثم المستخدم ثم GUID، فيرى التحويل الصريح النص الأصلي أولًا.
+يستبدل <code dir="ltr">ScrubMachineName()</code> اسم الجهاز الحالي بـ<code dir="ltr">&lt;machine&gt;</code>، ويستبدل <code dir="ltr">ScrubUserName()</code> اسم المستخدم بـ<code dir="ltr">&lt;user&gt;</code>، ويستبدل <code dir="ltr">ScrubGuid()</code> كل GUID بصيغة شرطية بـ<code dir="ltr">&lt;guid&gt;</code>. ويستبدل <code dir="ltr">ScrubEnvironmentVariable("BUILD_TOKEN")</code> قيمة متغير معرَّف وغير فارغ بـ<code dir="ltr">&lt;env:BUILD_TOKEN&gt;</code>، ويستبدل <code dir="ltr">ScrubPathPrefix("C:/build")</code> تلك البادئة بـ<code dir="ltr">&lt;path&gt;</code> سواء استخدم النص <code dir="ltr">/</code> أو <code dir="ltr">\</code>، ويستبدل <code dir="ltr">ScrubRegex("id-[0-9]+", "&lt;id&gt;")</code> كل تطابق. ويقبل الأولان بديلًا اختياريًا، بينما يشترط <code dir="ltr">ScrubRegex</code> بديلًا صريحًا.
+
+<div dir="ltr">
+
+```text
+Before: token=abc123; file=C:\build\out
+After:  token=<env:BUILD_TOKEN>; file=<path>\out
+```
+
+</div>
+
+ترتيب التنظيف ثابت: <code dir="ltr">Scrub</code>/<code dir="ltr">AddScrubber</code> الصريحة أولًا، ثم الجهاز والمستخدم وGUID، ثم اختصارات المتغير والمسار وregex بترتيب تسجيلها. والمتغير غير المعرَّف أو الفارغ، والبادئة أو النمط غير المطابق، لا يغيّران شيئًا. ويرمي أي اسم متغير أو بادئة مسار فارغ، أو نمط regex فارغ أو غير صالح، أو بديل فارغ، استثناءً عند ضبط الخيار. وتستخدم مطابقة regex مهلة ثانية واحدة، فلا يمكن لنمط مرهق أن يوقف الاختبار.
 
 يحذف <code dir="ltr">IgnoreJsonProperty("$.metadata.timestamp")</code> مسار خاصية واحدًا قبل التنظيف والمقارنة؛ ويحذف <code dir="ltr">IgnoreMembersNamed("etag", "timestamp")</code> الأسماء المطابقة في كل المستويات. المسارات الخاصة بالخصائص فقط مدعومة (لا فهارس مصفوفات ولا wildcards). المسار أو الاسم غير الموجود لا يغيّر شيئًا، وJSON غير الصالح يُترك كما هو. ويحلّ <code dir="ltr">UseProjectRelativeDirectory()</code> المجلد الافتراضي من أقرب <code dir="ltr">*.csproj</code> إلى <code dir="ltr">&lt;projectDir&gt;/__snapshots__</code>؛ ومع غياب ملف المشروع يرجع إلى المجلد النسبي للملف المستدعي، والمجلد الصريح يتقدّم دائمًا. وتُخزَّن نتائج البحث عن المشروع مؤقتًا لكل مجلد مستدعٍ.
 
