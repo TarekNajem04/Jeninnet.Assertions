@@ -144,7 +144,7 @@ await TUnitAssertions.ThatAsync(() => action.Should().NotThrowAsync());
 
 **على أي أهداف أكتب اختباري؟**
 
-تدعم المكتبة <code dir="ltr">netstandard2.0;net6.0;net8.0;net10.0;net11.0</code>. مشروع الاختبارات في هذا المستودع يستهدف <code dir="ltr">net11.0</code> حصريًا (مع MSTest)، حيث تتوفَّر كل الميزات. يمكن استخدام الحزمة في أي مشروع اختبارات يستهدف واحدًا من هذه الأهداف.
+تدعم المكتبة <code dir="ltr">netstandard2.0;net6.0;net8.0;net10.0;net11.0</code>. مشروع الاختبارات في هذا المستودع يستهدف <code dir="ltr">net11.0</code> حصريًا (مع MSTest)، حيث تتوفَّر كل الميزات. يمكن استخدام الحزمة في أي مشروع اختبارات يستهدف واحدًا من هذه الأهداف. يُولَّد مرجع API المنشور من <code dir="ltr">net11.0</code> للمكتبة الأساسية ومحوّل MSTest، لذلك تظهر فيه الواجهات الحديثة مثل <code dir="ltr">BeParsableInto&lt;T&gt;</code>؛ أما مرجع المحلِّل فيبقى على <code dir="ltr">netstandard2.0</code> لأجل توافق Roslyn.
 
 **هل هذه المكتبة للاختبارات فقط؟**
 

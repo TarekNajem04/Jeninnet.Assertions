@@ -8,12 +8,32 @@
                     "src": "../src",
                     "files": [
                         "Jeninnet.Assertions/Jeninnet.Assertions.csproj",
-                        "Jeninnet.Assertions.MSTest/Jeninnet.Assertions.MSTest.csproj",
+                        "Jeninnet.Assertions.MSTest/Jeninnet.Assertions.MSTest.csproj"
+                    ]
+                }
+            ],
+            "properties": {
+                "TargetFramework": "net11.0"
+            },
+            "dest": "../artifacts/docfx/api-core",
+            "includePrivateMembers": false,
+            "disableGitFeatures": false,
+            "disableDefaultFilter": false,
+            "noRestore": false,
+            "namespaceLayout": "nested",
+            "memberLayout": "separatePages",
+            "allowCompilationErrors": false
+        },
+        {
+            "src": [
+                {
+                    "src": "../src",
+                    "files": [
                         "Jeninnet.Assertions.Analyzer/Jeninnet.Assertions.Analyzer.csproj"
                     ]
                 }
             ],
-            "dest": "api",
+            "dest": "../artifacts/docfx/api-analyzer",
             "includePrivateMembers": false,
             "disableGitFeatures": false,
             "disableDefaultFilter": false,
