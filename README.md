@@ -110,11 +110,10 @@ Beyond the two `using` directives at the top, nothing above needs setup: `Assert
 ## License and independence
 
 This library is **MIT licensed** and depends on no test framework: nothing from MSTest, xUnit, or NUnit
-is required to use it, so it can be adopted inside any test project, commercial or not. It is designed
-in the spirit of existing assertion libraries such as FluentAssertions and others, while keeping its own
+is required to use it, so it can be adopted inside any test project, commercial or not. It keeps its own
 identity, vocabulary, and implementation. The assertion list below is the authoritative list of what it
-provides, and the book carries explicit migration maps for FluentAssertions, AwesomeAssertions, Shouldly, and
-NFluent ([chapter 10](docs/en/10-ecosystem.md) / [playbook](docs/en/10-migration.md); [الفصل ١٠](docs/ar/10-ecosystem.md) / [الدليل](docs/ar/10-migration.md)).
+provides; the optional analyzer is described later in this document
+([chapter 10](docs/en/10-ecosystem.md) / [الفصل ١٠](docs/ar/10-ecosystem.md)).
 
 ## Reliability (generated badges)
 
@@ -597,17 +596,6 @@ Consumer template (`consumers/`) as its running example.
 
 Production code references only the .NET base class library (plus `System.Text.Json` / `System.Xml.XDocument` on `netstandard2.0`). The package carries no test-framework dependency, so it can be used from MSTest, xUnit, NUnit, or any other test runner.
 
-## Migrating from another assertion library
-
-The optional analyzer rewrites MSTest, xUnit, and NUnit calls mechanically. Other libraries use the manual maps in the migration playbook ([English](docs/en/10-migration.md) / [العربية](docs/ar/10-migration.md)):
-
-| From | Start with | Review before committing |
-|---|---|---|
-| [Shouldly](docs/en/10-migration.md#5-coming-from-shouldly) | `ShouldBe`/`ShouldThrow`/… → `Should().Be`/`Throw`/… | `ShouldMatch` is regex (use `MatchRegex`); approved-file tools need `MatchSnapshot` semantics. |
-| [NFluent](docs/en/10-migration.md#6-coming-from-nfluent) | `Check.That(x).*` → `x.Should().*` | Ordered versus unordered collection verbs; `.Which` exists only on verbs that return it. |
-| [AwesomeAssertions](docs/en/10-migration.md#7-coming-from-awesomeassertions-or-fluentassertions) | FA 7-style API → `Should()` | AA 9 renamed namespaces/assembly; there is no class-level `[CustomAssertions]`. |
-| [FluentAssertions 7](docs/en/10-migration.md#7-coming-from-awesomeassertions-or-fluentassertions) | FA 7-style API → `Should()` | FA 8+ uses a different license; verify it before copying any code. |
-
 ## NativeAOT and trimming
 
 The reflection-free surface — values, strings, collections, dictionaries, numerics, time, actions/async, HTTP, IO, scopes, culture, formatters, validators, and CI reports — is trimming/NativeAOT-safe. The repository ships a smoke-test sample:
@@ -635,19 +623,6 @@ Green tests should stay cheap, so the success path formats no failure message. `
 | `AssertionScope` success / 10 failures | 117–127 ns / 3.5 μs | 504 B / 5,512 B |
 | `BeEquivalentTo` small graph / 500 objects | 2.7 μs / 1.5 ms | 3.61 KB / 2.14 MB |
 | `MatchSnapshot` + scrubber (file IO) | 356 μs | 15.36 KB |
-
-The same run compares the hot success path with the free peer libraries (mean / allocated):
-
-| Scenario | Jeninnet | AwesomeAssertions 9.6 | Shouldly 4.3 | NFluent 3.1 |
-|---|---:|---:|---:|---:|
-| `Be` (int) success | **7.4 ns / 32 B** | 178.3 ns / 776 B | 157.1 ns / 288 B | 207.5 ns / 792 B |
-| `Be` (string) success | **8.7 ns / 32 B** | 144.9 ns / 856 B | 1,315.7 ns / 984 B | 2,640.4 ns / 1.8 KB |
-| `BeTrue` success | 7.8 ns / 32 B | 136.1 ns / 632 B | **4.7 ns / 0 B** | 311.5 ns / 560 B |
-| `Contain` (string) success | **16.8 ns / 32 B** | 150.6 ns / 592 B | 87.0 ns / 88 B | 1,068.7 ns / 1.1 KB |
-| `HaveCount` success | **27.3 ns / 104 B** | 383.9 ns / 992 B | 61.1 ns / 288 B | 824.7 ns / 872 B |
-| `AssertionScope` success | 117 ns / 504 B | 915 ns / 1.41 KB | **104 ns / 472 B**¹ | 1,106 ns / 1.82 KB² |
-
-¹ Shouldly uses `ShouldSatisfyAllConditions`; ² NFluent has no aggregating scope and is measured as two fail-fast checks. The full failure table, environment, and caveats are in [chapter 9](docs/en/09-engine-room.md#97-performance-and-release-verification). All rows are from the 2026-11-19 .NET 11 run at commit `d9ad638`.
 
 Measured on 2026-11-19 at commit `d9ad638`: Windows 11 (10.0.26300.9974), Intel Core i7-8850H (2.60 GHz, 6 physical/12 logical cores), 31.34 GB RAM, .NET SDK 11.0.100, .NET 11.0.0 (11.0.26.53018), X64 RyuJIT x86-64-v3, Concurrent Workstation GC, BenchmarkDotNet 0.16.0-preview.2, 3 warmup + 5 iterations, 44 benchmarks. Treat them as order-of-magnitude, not a cross-machine verdict. BenchmarkDotNet 0.16.0-preview.2 is the first release that recognizes the `net11.0` moniker (0.15.8 throws during validation); it is benchmark-only tooling and not a library dependency.
 
@@ -682,7 +657,7 @@ Each adapter keeps the core framework-agnostic: reference only the package for t
 
 ## Roslyn Analyzer (optional)
 
-The optional `Jeninnet.Assertions.Analyzer` package suggests fluent assertions over convertible MSTest, xUnit, NUnit, Shouldly, NFluent, and AwesomeAssertions calls, with code fixes (targets `netstandard2.0`, loads in every Roslyn host). Rule IDs use the `JNA` prefix (Jeninnet Assertions):
+The optional `Jeninnet.Assertions.Analyzer` package suggests fluent assertions over convertible assertion calls from the supported test frameworks and other simple, provable assertion shapes, with code fixes (targets `netstandard2.0`, loads in every Roslyn host). Rule IDs use the `JNA` prefix (Jeninnet Assertions):
 
 | ID | Severity | Converts |
 |---|---|---|
@@ -693,11 +668,9 @@ The optional `Jeninnet.Assertions.Analyzer` package suggests fluent assertions o
 | `JNA1005` | Info | Exception assertions in statement position (`Throws`, `ThrowsAsync`, `ThrowsException`) → `Throw` / `ThrowExactly` and async variants |
 | `JNA1006` | Info | Type assertions in statement position (`IsInstanceOfType`, `IsType`, `IsAssignableFrom`) → `BeOfType` / `BeAssignableTo` |
 | `JNA1007` | Info | `Assert.True/False(task.IsCompleted)` → `BeCompleted` / `NotBeCompleted` |
-| `JNA2001` | Info | Simple Shouldly verbs (`ShouldBe`, `ShouldNotBe`, `ShouldBeNull`, `ShouldBeTrue`, `ShouldContain`, `ShouldBeEmpty`, `ShouldThrow`/`ShouldNotThrow`) → `Be` / `NotBe` / `BeNull` / `BeTrue` / `Contain` / `BeEmpty` / `Throw` / `NotThrow` |
-| `JNA2002` | Info | Simple NFluent chains (`Check.That(x).IsEqualTo`, `IsTrue`, `Contains`, `HasSize`, `Check.ThatCode(code).Throws<T>`, …) → `Be` / `BeTrue` / `Contain` / `HaveCount` / `Throw` |
-| `JNA2003` | Info | Simple AwesomeAssertions verbs (`value.Should().Be`/`NotBe`/`BeTrue`/`BeFalse`/`BeNull`/`NotBeNull`/`Contain`/`NotContain`/`BeEmpty`/`NotBeEmpty`/`HaveCount`/`Throw<T>`/`ThrowExactly<T>`) → the same Jeninnet verbs; the `using` is swapped |
+| `JNA2001`–`JNA2003` | Info | Simple statement-position assertion calls from other fluent/extension vocabularies (equality, null/boolean, containment, emptiness, count, and throws) → the matching Jeninnet verbs; a conflicting assertion `using` is replaced with `using Jeninnet.Assertions;` |
 
-Suggestions appear only when the generated code is guaranteed to compile (verified by speculative binding); `message:`/trailing string reasons become `because:`. Peer conversions stay statement-only and skip tolerance, comparer, culture, custom-message, chained-result, approval-snapshot, and `dynamic` shapes. Info severity never breaks `TreatWarningsAsErrors` builds. Requires the core package alongside (pulled automatically). See the [migration playbook](docs/en/10-migration.md) ([العربية](docs/ar/10-migration.md)) for the full before/after cheat sheet and what is deliberately left manual.
+Suggestions appear only when the generated code is guaranteed to compile (verified by speculative binding); `message:`/trailing string reasons become `because:`. These conversions stay statement-only and skip tolerance, comparer, culture, custom-message, chained-result, approval-snapshot, and `dynamic` shapes. Info severity never breaks `TreatWarningsAsErrors` builds. Requires the core package alongside (pulled automatically). See the [migration playbook](docs/en/10-migration.md) ([العربية](docs/ar/10-migration.md)) for the before/after cheat sheet and what is deliberately left manual.
 
 ## Repository Layout
 

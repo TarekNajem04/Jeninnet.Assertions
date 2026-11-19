@@ -4,7 +4,7 @@
 
 المكتبة وحدها لا تكفي. الفريق يحتاج إلى ثلاثة أمور عملية: كيف نتعامل مع تقارير إطار الاختبار؟ كيف نُحوِّل آلاف استدعاءات التوكيدات القديمة؟ ومن أين يبدأ مبرمج جديد؟
 
-يُغطي هذا الفصل الأطراف المحيطة بالمكتبة: محوّلات صريحة لأطر الاختبار، ومحلِّل Roslyn ذكي لا يقترح إلا ما يُمكن ترجمته بأمان، وقالب <code dir="ltr">Consumer</code> كنموذج يُنسَخ، وخريطة هجرة شبه آلية من مكتبات تأكيدات أخرى.
+يُغطي هذا الفصل الأطراف المحيطة بالمكتبة: محوّلات صريحة لأطر الاختبار، ومحلِّل Roslyn ذكي لا يقترح إلا ما يُمكن ترجمته بأمان، وقالب <code dir="ltr">Consumer</code> كنموذج يُنسَخ، ودليل هجرة ميكانيكي قابل للمراجعة.
 
 الهدف المشترك: **حدود صريحة، لا سحر خفي**.
 
@@ -123,22 +123,11 @@ await TUnitAssertions.ThatAsync(() => action.Should().NotThrowAsync());
 
 وهكذا يتوزّع المستودع ثلاثة موارد تعليمية بتدرّج واضح: <code dir="ltr">Playground</code> لمن يريد جولة سريعة تُشغَّل بأمر واحد فيرى الأسلوب الانسيابي وتقرير الإخفاقات واللقطة، و<code dir="ltr">Consumer</code> لمن يريد نموذجًا واقعيًا بمنطق عمل واختبارات على الحزمة المنشورة، و<code dir="ltr">FrameworkZoo</code> لمن يريد أن يرى السلوك الواحد نفسه يجرى على ستة مشغِّلات. اقرأ بالترتيب الذي يجيب عن سؤالك الحالي، لا بالترتيب الذي كُتب به.
 
-## ١٠.٤ الهجرة من مكتبات تأكيدات أخرى: شبه آلية عن قصد
+## ١٠.٤ المفردات الانسيابية والقرارات المقصودة
 
-تبقى الصياغة قريبة عمدًا من المفردات المألوفة في مكتبات التأكيدات، لتسهيل الهجرة بالبحث والاستبدال وبمساعدة المحلِّل.
+يعتمد سطح <code dir="ltr">Should()</code> مفردات انسيابية مألوفة — <code dir="ltr">Be</code> و<code dir="ltr">NotBe</code> و<code dir="ltr">BeEquivalentTo</code> و<code dir="ltr">Throw&lt;T&gt;</code> و<code dir="ltr">AssertionScope</code> و<code dir="ltr">SatisfyAllConditions</code> و<code dir="ltr">MatchSnapshot</code> — فيُقرأ الاختبار كقصد لا كإجراءات إعداد.
 
-| مكتبة أخرى | Jeninnet.Assertions |
-|---|---|
-| <code dir="ltr">x.Should().Be(y)</code> | <code dir="ltr">x.Should().Be(y)</code> |
-| <code dir="ltr">x.Should().NotBe(y)</code> | <code dir="ltr">x.Should().NotBe(y)</code> |
-| <code dir="ltr">x.Should().BeEquivalentTo(y, o =&gt; o.Excluding(...))</code> | <code dir="ltr">x.Should().BeEquivalentTo(y, o =&gt; o.Excluding(...))</code> — يُفضَّل استخدام <code dir="ltr">static</code> لامبدالات الخيارات |
-| <code dir="ltr">act.Should().Throw&lt;T&gt;()</code> | <code dir="ltr">act.Should().Throw&lt;T&gt;()</code> |
-| <code dir="ltr">act.Should().Throw&lt;T&gt;().WithMessage(...)</code> | <code dir="ltr">act.Should().Throw&lt;T&gt;().WithMessage(...)</code> |
-| <code dir="ltr">using (new AssertionScope()) { ... }</code> | <code dir="ltr">using (new AssertionScope()) { ... }</code> |
-| <code dir="ltr">x.Should().SatisfyAllConditions(a,b,c)</code> | <code dir="ltr">x.SatisfyAllConditions(a,b,c)</code> — امتداد مباشر على القيمة |
-| <code dir="ltr">x.Should().BeApproved()</code> / لقطات ApprovalTests | <code dir="ltr">x.Should().MatchSnapshot()</code> — تدفق صريح: <code dir="ltr">.received</code> ← مراجعة ← <code dir="ltr">.verified</code> |
-
-**فروق جوهرية تستحق الانتباه.** تفضِّل المكتبة الكسر المتعمَّد على التآكل الصامت: لا وجود لـ<code dir="ltr">[Obsolete]</code>، فالتغيير الكاسر يفرض تصحيحًا في موقع الاستدعاء بدلًا من تكديس صيغ مهجورة. وللإلغاء دلالة: يفشل <code dir="ltr">NotThrowAsync()</code> عند إلغاء المهمة، ولا يعامل الإلغاء نجاحًا هادئًا. وعدة قدرات لا نظير لها في المكتبات المذكورة أعلاه: توكيدات التخصيص، وتوكيدات HTTP، و<code dir="ltr">TestEnvironment</code> للتعامل مع الملفات، وقواعد البنية بالانعكاس. ورسائل الفشل قابلة للتعريب الكامل عبر ملفات الموارد لا مقفلة على الإنجليزية. أما جمع الإخفاقات فيخضع لقاعدة واحدة في كل مكان: المستقل يُجمع في نطاق، والتابع يبقى متسلسلًا.
+**قرارات جوهرية تستحق الانتباه.** تفضِّل المكتبة الكسر المتعمَّد على التآكل الصامت: لا وجود لـ<code dir="ltr">[Obsolete]</code>، فالتغيير الكاسر يفرض تصحيحًا في موقع الاستدعاء بدلًا من تكديس صيغ مهجورة. وللإلغاء دلالة: يفشل <code dir="ltr">NotThrowAsync()</code> عند إلغاء المهمة، ولا يعامل الإلغاء نجاحًا هادئًا. وتوكيدات التخصيص، وتوكيدات HTTP، و<code dir="ltr">TestEnvironment</code> للتعامل مع الملفات، وقواعد البنية بالانعكاس أجزاء أساسية من السطح. ورسائل الفشل قابلة للتعريب الكامل عبر ملفات الموارد لا مقفلة على الإنجليزية. أما جمع الإخفاقات فيخضع لقاعدة واحدة في كل مكان: المستقل يُجمع في نطاق، والتابع يبقى متسلسلًا.
 
 ## ١٠.٥ أسئلة متكررة
 

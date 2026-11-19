@@ -19,7 +19,7 @@ This book is not meant to be read in one sitting. Each chapter stands on its own
 - **Chapter 6:** Structural assertions: when to compare by shape rather than identity, and when to freeze outputs with snapshots.
 - **Chapters 7–8:** Beyond the code: reflection and architectural rules, then streams, formats, HTTP, events, and I/O.
 - **Chapter 9:** The engine room: assertion scopes, culture, value formatting, and configuration.
-- **Chapter 10:** The ecosystem: framework adapters, Roslyn analyzer, the Consumer template, and migration from other assertion libraries.
+- **Chapter 10:** The ecosystem: framework adapters, Roslyn analyzer, the Consumer template, and a migration playbook for classic asserts.
 - **Chapter 11:** Production validators: the same `Should()` verbs, collecting a result instead of throwing.
 - **Chapter 12:** Snapshots in depth: the `.verified`/`.received` workflow, the evidence in each failure, and the deliberate update switch.
 

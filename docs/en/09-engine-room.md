@@ -279,25 +279,6 @@ The figures below were measured on .NET 11 on 2026-11-19 at commit `d9ad638`: Wi
 | `BeEquivalentTo` 500 objects | 1.5 ms | 2.14 MB |
 | `MatchSnapshot` + scrubber (file IO) | 356 μs | 15.36 KB |
 
-The peer comparison was measured in the same run. Each cell is **mean / allocated**:
-
-| Scenario | Jeninnet | AwesomeAssertions 9.6 | Shouldly 4.3 | NFluent 3.1 |
-|---|---:|---:|---:|---:|
-| `Be` (int) success | **7.4 ns / 32 B** | 178.3 ns / 776 B | 157.1 ns / 288 B | 207.5 ns / 792 B |
-| `Be` (int) failure | **3.2 μs / 688 B** | 135.7 μs / 35.7 KB | 458.2 μs / 38.3 KB | 8.1 μs / 5.3 KB |
-| `Be` (string) success | **8.7 ns / 32 B** | 144.9 ns / 856 B | 1,315.7 ns / 984 B | 2,640.4 ns / 1.8 KB |
-| `Be` (string) failure | **3.8 μs / 1.11 KB** | 142.1 μs / 38.9 KB | 276.3 μs / 62.9 KB | 24.6 μs / 8.4 KB |
-| `BeTrue` success | 7.8 ns / 32 B | 136.1 ns / 632 B | **4.7 ns / 0 B** | 311.5 ns / 560 B |
-| `Contain` (string) success | **16.8 ns / 32 B** | 150.6 ns / 592 B | 87.0 ns / 88 B | 1,068.7 ns / 1.1 KB |
-| `HaveCount` success | **27.3 ns / 104 B** | 383.9 ns / 992 B | 61.1 ns / 288 B | 824.7 ns / 872 B |
-| `AssertionScope` success | 117 ns / 504 B | 915 ns / 1.41 KB | **104 ns / 472 B**¹ | 1,106 ns / 1.82 KB² |
-| `AssertionScope` failure | **483 ns / 1.05 KB** | 184.3 μs / 40.3 KB | 481.0 μs / 125.3 KB | 18.5 μs / 5.3 KB² |
-
-¹ Shouldly has no aggregating scope; the row uses `ShouldSatisfyAllConditions`, which evaluates both conditions and aggregates failures.
-² NFluent has no aggregating scope; the row measures two sequential fail-fast `Check.That` statements, so it is not a direct semantic match.
-
-In this run Jeninnet had the lowest mean and allocation in most scenarios. Two exceptions deserve context: Shouldly's allocation-free `ShouldBeTrue` (4.7 ns / 0 B) is faster than Jeninnet's 7.8 ns, and its `ShouldSatisfyAllConditions` scope-success row (104 ns) is marginally lower than Jeninnet's 117 ns — but that row is not a semantic match (footnote ¹), so it is not a like-for-like win. Failures are dominated by message formatting in every library; the numbers are order-of-magnitude, not a cross-machine verdict. All rows in both tables are from the 2026-11-19 .NET 11 run.
-
 Snapshot timing is deliberately included as a separate line: it performs file IO and is not a hot verb.
 
 The release path is verified without publishing:

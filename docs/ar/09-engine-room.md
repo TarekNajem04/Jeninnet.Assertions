@@ -370,25 +370,6 @@ dotnet run --project benchmarks/Jeninnet.Assertions.Benchmarks/Jeninnet.Assertio
 | <code dir="ltr">BeEquivalentTo</code> 500 كائنًا | 1.5 ms | 2.14 MB |
 | <code dir="ltr">MatchSnapshot</code> + scrubber (IO ملفات) | 356 μs | 15.36 KB |
 
-قيست مقارنة النظراء في التشغيل نفسه. كل خلية تعني **المتوسط / المخصَّص**:
-
-| السيناريو | Jeninnet | AwesomeAssertions 9.6 | Shouldly 4.3 | NFluent 3.1 |
-|---|---:|---:|---:|---:|
-| <code dir="ltr">Be</code> (int) نجاح | **7.4 ns / 32 B** | 178.3 ns / 776 B | 157.1 ns / 288 B | 207.5 ns / 792 B |
-| <code dir="ltr">Be</code> (int) فشل | **3.2 μs / 688 B** | 135.7 μs / 35.7 KB | 458.2 μs / 38.3 KB | 8.1 μs / 5.3 KB |
-| <code dir="ltr">Be</code> (string) نجاح | **8.7 ns / 32 B** | 144.9 ns / 856 B | 1,315.7 ns / 984 B | 2,640.4 ns / 1.8 KB |
-| <code dir="ltr">Be</code> (string) فشل | **3.8 μs / 1.11 KB** | 142.1 μs / 38.9 KB | 276.3 μs / 62.9 KB | 24.6 μs / 8.4 KB |
-| <code dir="ltr">BeTrue</code> نجاح | 7.8 ns / 32 B | 136.1 ns / 632 B | **4.7 ns / 0 B** | 311.5 ns / 560 B |
-| <code dir="ltr">Contain</code> (string) نجاح | **16.8 ns / 32 B** | 150.6 ns / 592 B | 87.0 ns / 88 B | 1,068.7 ns / 1.1 KB |
-| <code dir="ltr">HaveCount</code> نجاح | **27.3 ns / 104 B** | 383.9 ns / 992 B | 61.1 ns / 288 B | 824.7 ns / 872 B |
-| <code dir="ltr">AssertionScope</code> نجاح | 117 ns / 504 B | 915 ns / 1.41 KB | **104 ns / 472 B**¹ | 1,106 ns / 1.82 KB² |
-| <code dir="ltr">AssertionScope</code> فشل | **483 ns / 1.05 KB** | 184.3 μs / 40.3 KB | 481.0 μs / 125.3 KB | 18.5 μs / 5.3 KB² |
-
-¹ لا يملك Shouldly نطاق تجميع؛ يستخدم الصف <code dir="ltr">ShouldSatisfyAllConditions</code> الذي ينفّذ الشرطين ويجمع الإخفاقات.
-² لا يملك NFluent نطاق تجميع؛ يقيس الصف استدعاءَي <code dir="ltr">Check.That</code> متتاليين بفشل سريع، فليس مطابقًا دلاليًا مباشرًا.
-
-في هذا التشغيل كان Jeninnet الأقل متوسطًا وتخصيصًا في معظم السيناريوهات. استثناءان يستحقان التوضيح: <code dir="ltr">ShouldBeTrue</code> لدى Shouldly بلا تخصيص (4.7 ns / 0 B) أسرع من 7.8 ns لدينا، وصف نجاح نطاقه عبر <code dir="ltr">ShouldSatisfyAllConditions</code> (104 ns) أقل قليلًا من 117 ns، لكن ذلك الصف ليس مطابقًا دلاليًا (الحاشية ¹) فليس فوزًا مكافئًا. الفشل يهيمن عليه تنسيق الرسالة في كل المكتبات؛ والأرقام رتبة حجم لا حكم بين أجهزة. كل الصفوف في الجدولين من تشغيل 2026-11-19 على .NET 11.
-
 زمن اللقطة مذكور سطرًا منفصلًا عمدًا: فهي تنفّذ IO ملفات وليست فعلًا ساخنًا.
 
 ويُتحقق من مسار الإصدار دون نشر:

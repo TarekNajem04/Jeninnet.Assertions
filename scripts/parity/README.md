@@ -1,8 +1,8 @@
-# Peer parity harness
+# Assertion surface inventory
 
-Measures the public `Should()` surface of Jeninnet.Assertions against pinned peer
-packages, so gaps are evidence rather than memory. It is a local measurement tool,
-not a build or test dependency.
+Records the public `Should()` surface from the repository's committed API baseline and pinned
+NuGet reference packages in a local report. It is a local measurement tool, not a build or test
+dependency, and its outputs are not published.
 
 ## Requirements
 
@@ -38,7 +38,7 @@ pwsh scripts/parity/compare.ps1 -Quiet
 
 All paths are resolved from the repository root unless an absolute path is supplied.
 
-## What it measures
+## What it records
 
 - Exported type count per package.
 - Static extension `Should` overloads and the subject type of their first parameter.
@@ -47,28 +47,24 @@ All paths are resolved from the repository root unless an absolute path is suppl
   `KeyValuePair<,>`, `JsonElement`, `JsonDocument`, `ParameterInfo`, `char`) with
   an interpretation note per probe.
 - License and dependency metadata read from each package's `.nuspec`.
-- Global verb-name differences: missing in Jeninnet, extra in Jeninnet, shared.
+- Verb names grouped by subject.
 
 ## Interpretation rules
 
-- **A missing subject is a lead, not a verdict.** Confirm the peer version and the
+- **A missing subject is a lead, not a verdict.** Confirm the reference version and the
   actual API shape before opening a task.
 - **Baseline mode is declared-only.** Inherited members are not expanded; reflection
   mode (`-OurAssembly`) includes them. Use baseline mode for a stable checkout-level
-  comparison and reflection mode for local investigation.
+  inventory and reflection mode for local investigation.
 - **Subject keys are type names, not full signatures.** `Nullable<T>` collapses all
-  nullable value types into one key; that is intentional for a high-level matrix.
-- **Shouldly and NFluent use different entry points.** Their `Should()` rows are
-  empty by design because they expose `ShouldBe...` and `Check.That`.
-- **Generic catch-all subjects** such as `Should<T>(this T)` are grouped under `<T>`
-  and are not a parity signal by themselves.
+  nullable value types into one key; that is intentional for a high-level inventory.
+- **Counts are descriptive.** Property accessors, compiler-generated members, and
+  inherited methods vary by assembly; do not treat them as a score.
 - **Dependency lists** cover every nuspec group, not only the reflected TFM.
-- **Counts are directional.** Property accessors, compiler-generated members, and
-  inherited methods differ between libraries; do not treat them as a score.
 
 ## Adding a probe
 
-Edit `peer-versions.json`:
+Edit the pinned-versions file (`peer-versions.json`):
 
 ```json
 {
@@ -84,7 +80,7 @@ the note factual: a probe is a question, not a marketing claim.
 ## Version policy
 
 `peer-versions.json` pins exact versions; never use `latest`. Re-pin deliberately,
-re-run the report, and review the diff before writing tasks. The comparison is only
+re-run the report, and review the diff before writing tasks. An inventory is only
 as honest as the versions it names.
 
 ## Safety and boundaries
