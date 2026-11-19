@@ -195,4 +195,84 @@ public class JsonTests {
         array.Should().HaveCount(3);
         array.Should().Contain(node => JsonNode.DeepEquals(node, JsonNode.Parse("2")));
     }
+
+    [TestMethod]
+    public void NullArguments_ForJsonNodeAssertionEntryPoints() {
+        var node = JsonNode.Parse("""{"a":1}""")!;
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => node.Should().HaveProperty(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => node.Should().NotHaveProperty(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => node.Should().HaveJsonPath(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => node.Should().HaveJsonPathValues(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => node.Should().NotHaveJsonPath(null!));
+    }
+
+    [TestMethod]
+    public void FailedValueReturningAssertions_ContinueInsideScope() {
+        var number = JsonNode.Parse("1");
+        var text = JsonNode.Parse("\"x\"");
+        var array = JsonNode.Parse("""{"a":[1,2]}""");
+        var localDate = JsonNode.Parse("\"2026-10-05T00:00:00\"");
+        var utcDate = JsonNode.Parse("\"2026-10-05T00:00:00Z\"");
+
+        using var scope = new AssertionScope();
+        number.Should().BeString();
+        text.Should().BeNumeric();
+        text.Should().BeBool();
+        number.Should().BeAnArray();
+        localDate.Should().BeUtcDate();
+        utcDate.Should().BeLocalDate();
+        number.Should().HaveJsonPath("$.x");
+        array.Should().HaveJsonPath("$.a[*].missing");
+        array.Should().HaveJsonPath("$.a[*]");
+        number.Should().HaveJsonPathValues("$.x");
+        array.Should().HaveJsonPathValues("$.a[*].missing");
+
+        var failures = scope.Discard();
+        Assert.IsTrue(failures.Length >= 11);
+        Assert.Contains("to be a JSON string, but found 1.", failures[0]);
+        Assert.Contains("no values matched", failures[7]);
+        Assert.Contains("Use HaveJsonPathValues for multiple results.", failures[8]);
+    }
+
+    [TestMethod]
+    public void SingleWildcardMatch_Succeeds() {
+        var node = JsonNode.Parse("""{"a":[7]}""");
+
+        node.Should().HaveJsonPath("$.a[*]").Which.Should().HaveValue(7);
+    }
+
+    [TestMethod]
+    public void PathResolution_ElementSegmentsAndNullRoot() {
+        JsonNode? missing = null;
+        using var scope = new AssertionScope();
+        missing.Should().HaveJsonPathValues("$[*]");
+
+        var data = JsonNode.Parse("""{"a":[[1,2],[3,4]]}""");
+        var values = data.Should().HaveJsonPathValues("$.a[*][0]").Which;
+        Assert.HasCount(2, values);
+
+        var wrongKind = JsonNode.Parse("""{"a":[{"x":1}]}""");
+        wrongKind.Should().HaveJsonPathValues("$.a[*][0]");
+
+        var failures = scope.Discard();
+        Assert.IsTrue(failures.Length >= 2);
+    }
+
+    [TestMethod]
+    public void TooManyPathResults_FailClearly() {
+        var many = new JsonObject();
+        for(var i = 0; i < 1001; i++) {
+            many[$"p{i}"] = i;
+        }
+
+        var single = Assert.ThrowsExactly<AssertionFailedException>(() => many.Should().HaveJsonPath("$.*"));
+        Assert.Contains("but it produced more than 1000 values.", single.Message);
+
+        var values = Assert.ThrowsExactly<AssertionFailedException>(() => many.Should().HaveJsonPathValues("$.*"));
+        Assert.Contains("but it produced more than 1000 values.", values.Message);
+
+        var notPath = Assert.ThrowsExactly<AssertionFailedException>(() => many.Should().NotHaveJsonPath("$.*"));
+        Assert.Contains("but it produced more than 1000 values.", notPath.Message);
+    }
 }

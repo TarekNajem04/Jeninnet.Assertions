@@ -78,6 +78,16 @@ public class FileSystemAssertionsTests {
         var file = new FileInfo(path);
         file.Should().NotBeReadOnly().And.NotBeHidden();
 
+        var plain = new FileInfo(environment.CreateFile("plain.txt", "x"));
+        var readOnlyFailure = Assert.ThrowsExactly<AssertionFailedException>(() => plain.Should().BeReadOnly());
+        Assert.AreEqual("Expected plain to be read-only, but it was not.", readOnlyFailure.Message);
+
+        var hiddenFailure = Assert.ThrowsExactly<AssertionFailedException>(() => plain.Should().BeHidden());
+        Assert.AreEqual("Expected plain to be hidden, but it was not.", hiddenFailure.Message);
+
+        var attributeFailure = Assert.ThrowsExactly<AssertionFailedException>(() => plain.Should().HaveAttribute(FileAttributes.System));
+        Assert.Contains("Expected plain to have attribute System, but found", attributeFailure.Message);
+
         File.SetAttributes(path, File.GetAttributes(path) | FileAttributes.ReadOnly | FileAttributes.Hidden);
         file.Refresh();
         try {
@@ -90,6 +100,9 @@ public class FileSystemAssertionsTests {
 
             var hidden = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().NotBeHidden());
             Assert.AreEqual("Expected file not to be hidden, but it was.", hidden.Message);
+
+            var present = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().NotHaveAttribute(FileAttributes.ReadOnly));
+            Assert.AreEqual("Expected file not to have attribute ReadOnly, but it was present.", present.Message);
         }
         finally {
             File.SetAttributes(path, FileAttributes.Normal);
@@ -185,5 +198,86 @@ public class FileSystemAssertionsTests {
         Assert.ThrowsExactly<ArgumentNullException>(() => root.Should().BeParentOf(null!));
         Assert.ThrowsExactly<ArgumentNullException>(() => root.Should().ContainFile(null!));
         Assert.ThrowsExactly<ArgumentNullException>(() => root.Should().ContainDirectory(null!));
+    }
+
+    [TestMethod]
+    public void File_NullArgumentsAndMismatchMessages() {
+        using var environment = new TestEnvironment();
+        var file = new FileInfo(environment.CreateFile("actual.txt", "abc"));
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => file.Should().HaveName(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => file.Should().HaveFullName(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => file.Should().HaveExtension(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => file.Should().HaveDirectory(null!));
+
+        var name = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().HaveName("other.txt"));
+        Assert.AreEqual("Expected file to have name 'other.txt', but found 'actual.txt'.", name.Message);
+
+        var otherFullPath = environment.Abs("other.txt");
+        var fullName = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().HaveFullName(otherFullPath));
+        Assert.AreEqual($"Expected file to have full name '{otherFullPath}', but found '{file.FullName}'.", fullName.Message);
+
+        var extension = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().HaveExtension(".md"));
+        Assert.AreEqual("Expected file to have extension '.md', but found '.txt'.", extension.Message);
+
+        var otherDirectory = environment.CreateDirectory("other");
+        var directory = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().HaveDirectory(otherDirectory));
+        Assert.AreEqual($"Expected file to be in directory '{otherDirectory}', but found '{file.DirectoryName}'.", directory.Message);
+    }
+
+    [TestMethod]
+    public void File_MissingMetadata_ContinuesInsideAssertionScope() {
+        using var environment = new TestEnvironment();
+        var missing = new FileInfo(environment.Abs("missing.txt"));
+
+        using var scope = new AssertionScope();
+        missing.Should().HaveName("x");
+        missing.Should().HaveFullName(environment.Abs("x"));
+        missing.Should().HaveExtension(".txt");
+        missing.Should().HaveDirectory(environment.Root);
+        missing.Should().HaveLength(1);
+        missing.Should().NotHaveLength(1);
+        missing.Should().HaveLengthGreaterThan(0);
+        missing.Should().HaveLengthLessThan(1);
+        missing.Should().BeEmpty();
+        missing.Should().NotBeEmpty();
+        missing.Should().BeReadOnly();
+        missing.Should().NotBeReadOnly();
+        missing.Should().BeHidden();
+        missing.Should().NotBeHidden();
+        missing.Should().HaveAttribute(FileAttributes.ReadOnly);
+        missing.Should().NotHaveAttribute(FileAttributes.ReadOnly);
+        var fixedTime = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        missing.Should().HaveCreationTime(fixedTime, TimeSpan.Zero);
+        missing.Should().HaveLastWriteTime(fixedTime, TimeSpan.Zero);
+        missing.Should().BeParentOf(new FileInfo(environment.Abs("child.txt")));
+
+        var failures = scope.Discard();
+        Assert.IsTrue(failures.Length >= 19);
+        Assert.Contains("Expected missing to exist, but it was not found.", failures[0]);
+    }
+
+    [TestMethod]
+    public void File_ExistingSubjectAndFailureMessages() {
+        using var environment = new TestEnvironment();
+        var file = new FileInfo(environment.CreateFile("data.txt", "abc"));
+
+        var notExist = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().NotExist());
+        Assert.AreEqual("Expected file not to exist, but it was found.", notExist.Message);
+
+        var sameLength = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().NotHaveLength(3));
+        Assert.AreEqual("Expected file not to have length 3, but found 3.", sameLength.Message);
+
+        var notEmpty = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().BeEmpty());
+        Assert.AreEqual("Expected file to be empty, but found 3 byte(s).", notEmpty.Message);
+    }
+
+    [TestMethod]
+    public void Directory_RootBoundaryPaths() {
+        using var environment = new TestEnvironment();
+        var root = new DirectoryInfo(environment.Root);
+        var child = new FileInfo(environment.CreateFile("child.txt", "x"));
+
+        root.Should().BeParentOf(child);
     }
 }

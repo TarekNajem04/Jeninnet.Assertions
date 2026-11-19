@@ -217,4 +217,31 @@ public class JsonPathTests {
             Assert.Contains("malformed", ex.Message);
         }
     }
+
+    [TestMethod]
+    public void MalformedPathVariants_ReportReasonAndPosition() {
+        var node = JsonNode.Parse("""{"a":[1]}""");
+
+        var empty = Assert.ThrowsExactly<ArgumentException>(() => node.Should().HaveJsonPath(""));
+        Assert.AreEqual("path", empty.ParamName);
+        Assert.Contains("it must start with '$'", empty.Message);
+
+        var recursiveName = Assert.ThrowsExactly<ArgumentException>(() => node.Should().HaveJsonPath("$..]"));
+        Assert.Contains("a property name is required after '..'", recursiveName.Message);
+
+        var unterminated = Assert.ThrowsExactly<ArgumentException>(() => node.Should().HaveJsonPath("$['a"));
+        Assert.Contains("unterminated quoted property name", unterminated.Message);
+
+        var bareMinus = Assert.ThrowsExactly<ArgumentException>(() => node.Should().HaveJsonPath("$[-]"));
+        Assert.Contains("is not an integer index", bareMinus.Message);
+    }
+
+    [TestMethod]
+    public void QuotedNames_SupportEscapesAndRecursiveDescent() {
+        var node = JsonNode.Parse("""{"a'b":1,"x.y":{"z":2}}""");
+
+        node.Should().HaveJsonPath("$['a\\'b']").Which.Should().HaveValue(1);
+        node.Should().HaveJsonPathValues("$..['x.y']").Which[0]
+            .Should().HaveProperty("z").Which.Should().HaveValue(2);
+    }
 }

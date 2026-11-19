@@ -128,4 +128,51 @@ public class JsonElementTests {
         element.Should().MatchSnapshot("payload", directory, static options => options.SortProperties());
         Assert.IsFalse(File.Exists(received));
     }
+
+    [TestMethod]
+    public void ElementNegativeAssertions_SuccessAndFailureMessages() {
+        Element("1").Should().NotBeNull();
+
+        var str = Element("\"x\"");
+        var num = Element("1");
+        var boolean = Element("true");
+        var obj = Element("""{"a":1}""");
+
+        var notString = Assert.ThrowsExactly<AssertionFailedException>(() => str.Should().NotBeString());
+        Assert.AreEqual("Expected str not to be a JSON string, but found \"x\".", notString.Message);
+
+        var notNumeric = Assert.ThrowsExactly<AssertionFailedException>(() => num.Should().NotBeNumeric());
+        Assert.AreEqual("Expected num not to be a JSON number, but found 1.", notNumeric.Message);
+
+        var notBool = Assert.ThrowsExactly<AssertionFailedException>(() => boolean.Should().NotBeBool());
+        Assert.AreEqual("Expected boolean not to be a JSON boolean, but found true.", notBool.Message);
+
+        var notProperty = Assert.ThrowsExactly<AssertionFailedException>(() => obj.Should().NotHaveProperty("a"));
+        Assert.AreEqual("Expected obj not to have property 'a', but found it.", notProperty.Message);
+    }
+
+    [TestMethod]
+    public void MatchSnapshot_DefaultOptionsAndNullElement() {
+        using var environment = new TestEnvironment();
+        var directory = environment.CreateDirectory("json-null-snap");
+
+        JsonElement? missing = null;
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => missing.Should().MatchSnapshot("null", directory));
+
+        Assert.Contains("no verified snapshot exists", ex.Message);
+        var received = Path.Combine(directory, "null.received.json");
+        Assert.IsTrue(File.Exists(received));
+        Assert.Contains("null", File.ReadAllText(received));
+    }
+
+    [TestMethod]
+    public void ParseNode_NullExpressionFallback() {
+        var document = JsonDocument.Parse("{}");
+        var root = document.RootElement;
+        document.Dispose();
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => new JsonElementAssertions(root, null).BeNull());
+
+        Assert.Contains("live JSON document", ex.Message);
+    }
 }
