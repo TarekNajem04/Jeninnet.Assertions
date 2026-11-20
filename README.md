@@ -130,6 +130,22 @@ current source — `.\scripts\badges\generate.ps1` builds the library, runs the 
 | Target frameworks | The badge TFMs come straight from the library csproj `TargetFrameworks`: netstandard2.0 · net6.0 · net8.0 · net10.0 · net11.0, all built in Release. | `dotnet build … -c Release` |
 | Performance invariant | Hot verbs allocate nothing for message formatting on the success path (56–128 B in `PerformanceInvariantTests`, 656 B inside an `AssertionScope`) while failures format full diagnostics (1.2–2.2 KB for the measured scalar verbs), so a formatted success path cannot slip in unmeasured. | `PerformanceInvariantTests` |
 
+## Verify locally / تحقق محليًا
+
+Every claim above is reproducible from a clean checkout. No peer comparisons and no hand-written numbers — just commands and the results we require before any release.
+
+| Claim | Command | Expected result |
+|---|---|---|
+| Clean build | `dotnet build -c Release` | `0 Warning(s)`, `0 Error(s)` across all five TFMs |
+| Main suite | `dotnet test tests/Jeninnet.Assertions.Tests/Jeninnet.Assertions.Tests.csproj -c Release` | `Failed: 0` |
+| Analyzer suite | `dotnet test tests/Jeninnet.Assertions.Analyzer.Tests/Jeninnet.Assertions.Analyzer.Tests.csproj -c Release` | `Failed: 0` |
+| Deterministic formatting | `dotnet format --verify-no-changes` | exit code `0`, no files changed |
+| Docs gates | `pwsh scripts/docs/check-doc-parity.ps1`, `check-readme-claims.ps1`, `check-localization.ps1`, `check-framework-docs.ps1` | all green |
+| Static analysis | `pwsh scripts/sonar/preview.ps1 -Local -WithCoverage -FailOnQualityGate` | `0 Issues`, Quality Gate `OK` |
+| Package hygiene | `dotnet pack src/Jeninnet.Assertions/Jeninnet.Assertions.csproj -c Release --output artifacts/packages` then `pwsh scripts/release/verify-package.ps1` | green, with no test-framework dependencies |
+
+Local Sonar needs a **User Token** in `SONAR_TOKEN_LOCAL` (My Account > Security > Tokens). A global analysis token can run the scanner but cannot read issues or the Quality Gate through the Web API. The full pre-release sequence is in [docs/release-checklist.md](docs/release-checklist.md).
+
 ## Features
 
 - **Framework-agnostic** — no dependency on MSTest, xUnit, or NUnit. Works with any .NET test framework.
