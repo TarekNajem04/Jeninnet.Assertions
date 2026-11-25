@@ -3,9 +3,10 @@
 .SYNOPSIS
   Verifies the contents of a packed Jeninnet.Assertions package without publishing it.
 .DESCRIPTION
-  Checks the four target-framework assets, XML documentation, README/icon, nuspec
-  metadata (repository commit, license, dependency groups), and the sibling symbol
-  package. Fails when source, test, or private files leak into either archive.
+  Checks the five target-framework assets, XML documentation, README/icon, nuspec
+  metadata (repository commit, license, dependency groups), the canonical qps-Ploc
+  satellite required by the pinned SDK, and the sibling symbol package. Fails when
+  source, test, or private files leak into either archive.
 .PARAMETER PackageDirectory
   Folder containing the .nupkg and .snupkg files. Defaults to artifacts/packages.
 .PARAMETER PackageId
@@ -28,6 +29,7 @@ param(
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $targetFrameworks = @('netstandard2.0', 'net6.0', 'net8.0', 'net10.0', 'net11.0')
+$pseudoLocale = 'qps-Ploc'
 $failures = [System.Collections.Generic.List[string]]::new()
 
 function Add-Failure([string]$Message) {
@@ -112,6 +114,16 @@ foreach ($framework in $targetFrameworks) {
     if ((Test-Path -LiteralPath $symbolPackage) -and ($symbolEntries -notcontains $pdb)) {
         Add-Failure "Missing symbol asset: $pdb"
     }
+
+    $resources = "lib/$framework/$pseudoLocale/$PackageId.resources.dll"
+    if ($entries -cnotcontains $resources) {
+        Add-Failure "Missing pseudo-locale satellite: $resources"
+    }
+}
+
+# -match is case-insensitive; the casing required by the pinned SDK must match exactly.
+foreach ($entry in @($entries | Where-Object { $_ -cmatch '(^|/)qps-ploc(/|$)' })) {
+    Add-Failure "Non-canonical pseudo-locale casing in package: $entry"
 }
 
 foreach ($required in @('README.md', 'icon.png', "$PackageId.nuspec")) {
@@ -180,8 +192,10 @@ if ($null -ne $nuspecText) {
 }
 
 $frameworkSummary = ($targetFrameworks | ForEach-Object { "lib/$_/$PackageId.dll" }) -join ', '
+$pseudoLocaleSummary = ($targetFrameworks | ForEach-Object { "lib/$_/$pseudoLocale/$PackageId.resources.dll" }) -join ', '
 Write-Output "Package: $($package.Name) ($([math]::Round($package.Length / 1MB, 2)) MB)"
 Write-Output "Frameworks: $frameworkSummary"
+Write-Output "Pseudo-locale: $pseudoLocaleSummary"
 Write-Output "Symbols: $(if (Test-Path $symbolPackage) { Split-Path -Leaf $symbolPackage } else { '<missing>' })"
 Write-Output "Entries: $($entries.Count) package file(s), $($symbolEntries.Count) symbol file(s)"
 

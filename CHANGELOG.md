@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   benchmark-only tooling and the first release that recognizes `net11.0` — with an awaited `RunAsync`
   entry point. No library dependency or allocation threshold changed.
 
+### Fixed
+
+- The package ships its pseudo-locale satellite as `qps-Ploc`, the casing that .NET SDK 11.0.100
+  canonicalizes `qps-ploc` to, so consumers on the pinned SDK no longer see NETSDK1187.
+
 ## [1.2.0.0] - 2026-11-15
 
 ### Added
