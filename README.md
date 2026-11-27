@@ -139,8 +139,10 @@ Every claim above is reproducible from a clean checkout. No peer comparisons and
 | Clean build | `dotnet build -c Release` | `0 Warning(s)`, `0 Error(s)` across all five TFMs |
 | Main suite | `dotnet test tests/Jeninnet.Assertions.Tests/Jeninnet.Assertions.Tests.csproj -c Release` | `Failed: 0` |
 | Analyzer suite | `dotnet test tests/Jeninnet.Assertions.Analyzer.Tests/Jeninnet.Assertions.Analyzer.Tests.csproj -c Release` | `Failed: 0` |
+| Per-TFM API surface | `dotnet test tests/Jeninnet.Assertions.Tests/Jeninnet.Assertions.Tests.csproj -c Release --filter FullyQualifiedName~TfmSurfaceTests` | `Failed: 0`; conditional APIs match the committed `Jeninnet.Assertions.TfmSurface.txt` |
 | Deterministic formatting | `dotnet format --verify-no-changes` | exit code `0`, no files changed |
 | Docs gates | `pwsh scripts/docs/check-doc-parity.ps1`, `check-readme-claims.ps1`, `check-localization.ps1`, `check-framework-docs.ps1` | all green |
+| API reference coverage | `pwsh scripts/docs/build-api-reference.ps1` then `pwsh scripts/docs/check-api-coverage.ps1` | every baseline type and representative member present |
 | Static analysis | `pwsh scripts/sonar/preview.ps1 -Local -WithCoverage -FailOnQualityGate` | `0 Issues`, Quality Gate `OK` |
 | Package hygiene | `dotnet pack src/Jeninnet.Assertions/Jeninnet.Assertions.csproj -c Release --output artifacts/packages` then `pwsh scripts/release/verify-package.ps1` | green, with no test-framework dependencies |
 

@@ -15,6 +15,7 @@ explicitly approved step (`nuget-publish.yml`), and no task may bump `<Version>`
 ## 2. Public API and documentation
 
 - [ ] `PublicApiSurface_MatchesCommittedBaseline` passes; the baseline changes only when the public surface intentionally changed.
+- [ ] `pwsh scripts/docs/build-api-reference.ps1` then `pwsh scripts/docs/check-api-coverage.ps1` are green; every baseline type and representative member appears in the generated reference.
 - [ ] `README.md` and `CHANGELOG.md` describe the release's public changes under `[Unreleased]`.
 - [ ] The AOT/trimming matrix and the performance table match the current annotations and measurements.
 - [ ] No `[Obsolete]` members and no version bump were introduced.

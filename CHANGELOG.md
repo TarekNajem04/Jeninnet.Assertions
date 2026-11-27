@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entry point. No library dependency or allocation threshold changed.
 - Verification now compares the conditional public API surface of every built TFM against a
   committed manifest, so APIs guarded by `#if` cannot disappear or leak across targets unnoticed.
+  The API-reference gate likewise derives its expected types from the committed public API baseline.
 
 ### Fixed
 
