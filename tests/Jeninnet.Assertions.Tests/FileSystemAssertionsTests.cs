@@ -253,7 +253,7 @@ public class FileSystemAssertionsTests {
         missing.Should().BeParentOf(new FileInfo(environment.Abs("child.txt")));
 
         var failures = scope.Discard();
-        Assert.IsTrue(failures.Length >= 19);
+        Assert.IsGreaterThanOrEqualTo(19, failures.Length);
         Assert.Contains("Expected missing to exist, but it was not found.", failures[0]);
     }
 

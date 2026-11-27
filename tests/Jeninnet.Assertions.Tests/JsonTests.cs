@@ -229,7 +229,7 @@ public class JsonTests {
         array.Should().HaveJsonPathValues("$.a[*].missing");
 
         var failures = scope.Discard();
-        Assert.IsTrue(failures.Length >= 11);
+        Assert.IsGreaterThanOrEqualTo(11, failures.Length);
         Assert.Contains("to be a JSON string, but found 1.", failures[0]);
         Assert.Contains("no values matched", failures[7]);
         Assert.Contains("Use HaveJsonPathValues for multiple results.", failures[8]);
@@ -256,7 +256,7 @@ public class JsonTests {
         wrongKind.Should().HaveJsonPathValues("$.a[*][0]");
 
         var failures = scope.Discard();
-        Assert.IsTrue(failures.Length >= 2);
+        Assert.IsGreaterThanOrEqualTo(2, failures.Length);
     }
 
     [TestMethod]
