@@ -30,6 +30,7 @@ explicitly approved step (`nuget-publish.yml`), and no task may bump `<Version>`
 
 - [ ] `dotnet pack src/Jeninnet.Assertions/Jeninnet.Assertions.csproj -c Release --output artifacts/packages` succeeds.
 - [ ] `pwsh scripts/release/verify-package.ps1` succeeds.
+- [ ] The per-TFM conditional surface gate is green: `dotnet test tests/Jeninnet.Assertions.Tests/Jeninnet.Assertions.Tests.csproj -c Release --no-build --filter FullyQualifiedName~TfmSurfaceTests`. Regenerate `Jeninnet.Assertions.TfmSurface.txt` only with `JENINNET_TFM_REGEN=1` after a deliberate multi-targeting change.
 - [ ] The package contains `lib/netstandard2.0`, `lib/net6.0`, `lib/net8.0`, `lib/net10.0`, and `lib/net11.0` assemblies with XML docs.
 - [ ] Every TFM ships `lib/<tfm>/qps-Ploc/Jeninnet.Assertions.resources.dll` and no `qps-ploc` entry; `verify-package.ps1` enforces both.
 - [ ] `README.md`, `icon.png`, and the MIT license expression are present in the package.

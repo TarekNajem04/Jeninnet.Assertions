@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (2026-11-19, commit `d9ad638`). The benchmark project now uses BenchmarkDotNet 0.16.0-preview.2 —
   benchmark-only tooling and the first release that recognizes `net11.0` — with an awaited `RunAsync`
   entry point. No library dependency or allocation threshold changed.
+- Verification now compares the conditional public API surface of every built TFM against a
+  committed manifest, so APIs guarded by `#if` cannot disappear or leak across targets unnoticed.
 
 ### Fixed
 

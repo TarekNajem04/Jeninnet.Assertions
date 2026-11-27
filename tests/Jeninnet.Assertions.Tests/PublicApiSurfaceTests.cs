@@ -76,8 +76,17 @@ public class PublicApiSurfaceTests {
         }
     }
 
-    private static string[] DumpAssembly(string assemblyName) {
-        var assembly = Assembly.Load(new AssemblyName(assemblyName));
+    private static string[] DumpAssembly(string assemblyName) =>
+        DumpAssembly(Assembly.Load(new AssemblyName(assemblyName)));
+
+    /// <summary>
+    /// Dumps the exported surface of an already-loaded assembly. Shared with the
+    /// per-TFM conditional-surface gate, which loads each Release output in an
+    /// isolated <c>AssemblyLoadContext</c>.
+    /// </summary>
+    /// <param name="assembly">The assembly to inspect.</param>
+    /// <returns>Stable, sorted API lines in the committed baseline format.</returns>
+    internal static string[] DumpAssembly(Assembly assembly) {
         var lines = new List<string>();
 
         foreach(var type in assembly.GetExportedTypes()
@@ -199,7 +208,15 @@ public class PublicApiSurfaceTests {
         return type.FullName ?? type.Name;
     }
 
-    private static List<string> DiffLines(string[] expected, string[] actual) {
+    /// <summary>
+    /// Computes added/removed lines between two API dumps. Shared with the per-TFM
+    /// conditional-surface gate; callers that persist diffs can suppress the legend.
+    /// </summary>
+    /// <param name="expected">The reference lines.</param>
+    /// <param name="actual">The lines to compare against the reference.</param>
+    /// <param name="includeLegend">Whether to prepend the human-readable sign legend.</param>
+    /// <returns>Sorted difference lines.</returns>
+    internal static List<string> DiffLines(string[] expected, string[] actual, bool includeLegend = true) {
         var expectedCounts = CountByLine(expected);
         var actualCounts = CountByLine(actual);
         var added = new List<string>();
@@ -223,7 +240,7 @@ public class PublicApiSurfaceTests {
             .Concat(removed.Select(static line => "- " + line))
             .OrderBy(static line => line, StringComparer.Ordinal)
             .ToList();
-        if(differences.Count > 0) {
+        if(differences.Count > 0 && includeLegend) {
             differences.Insert(0, "(+ = in built assembly, not in baseline; - = in baseline, missing from built assembly)");
         }
 

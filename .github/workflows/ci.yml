@@ -120,10 +120,11 @@ jobs:
       - name: Restore
         run: dotnet restore
 
-      - name: Build
+      # The Release build produces all five TFM outputs consumed by TfmSurfaceTests.
+      - name: Build (all TFMs)
         run: dotnet build --configuration Release --no-restore
 
-      - name: Test
+      - name: Test (includes per-TFM conditional surface gate)
         run: >
           dotnet test
           --configuration Release
