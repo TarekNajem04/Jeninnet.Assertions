@@ -171,12 +171,12 @@ public class SpanTests {
         IEnumerable<int> empty = [];
         IEnumerable<string> labels = ["1", "2"];
         IEnumerable<string> trailingLabels = ["2", "3"];
-        Func<int, string, bool> byLabel = (actual, expectedLabel) => actual.ToString(CultureInfo.InvariantCulture) == expectedLabel;
+        static bool ByLabel(int actual, string expectedLabel) => actual.ToString(CultureInfo.InvariantCulture) == expectedLabel;
 
         assertions.StartWith(1, "the first item").And.EndWith(3, "the last item");
         assertions.StartWith(leading).And.EndWith(trailing);
         assertions.StartWith(empty).And.EndWith(empty);
-        assertions.StartWith(labels, byLabel).And.EndWith(trailingLabels, byLabel);
+        assertions.StartWith(labels, ByLabel).And.EndWith(trailingLabels, ByLabel);
 
         var startFailure = Assert.ThrowsExactly<AssertionFailedException>(() => assertions.StartWith((IEnumerable<int>)[2, 3]));
         Assert.Contains("to start with", startFailure.Message);

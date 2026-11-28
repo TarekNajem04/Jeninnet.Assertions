@@ -12,10 +12,10 @@ namespace Jeninnet.Assertions.Tests;
 /// </summary>
 [TestClass]
 public class TfmSurfaceTests {
-    private const string ReferenceFramework = "net11.0";
+    private const string REFERENCE_FRAMEWORK = "net11.0";
 
     private static readonly string[] _frameworks = [
-        "netstandard2.0", "net6.0", "net8.0", "net10.0", ReferenceFramework,
+        "netstandard2.0", "net6.0", "net8.0", "net10.0", REFERENCE_FRAMEWORK,
     ];
 
     private static readonly string[] _manifestHeader = [
@@ -49,10 +49,10 @@ public class TfmSurfaceTests {
     }
 
     private static string[] ComputeManifest() {
-        var reference = Dump(ReferenceFramework);
+        var reference = Dump(REFERENCE_FRAMEWORK);
         var lines = new List<string>();
 
-        foreach(var framework in _frameworks.Where(static framework => framework != ReferenceFramework)) {
+        foreach(var framework in _frameworks.Where(static framework => framework != REFERENCE_FRAMEWORK)) {
             var differences = PublicApiSurfaceTests.DiffLines(reference, Dump(framework), includeLegend: false);
             lines.AddRange(differences.Select(difference => $"{framework} {difference}"));
         }
