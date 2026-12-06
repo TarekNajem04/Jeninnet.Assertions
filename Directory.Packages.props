@@ -16,13 +16,13 @@
     <PackageVersion Include="Fixie" Version="4.2.0" />
     <PackageVersion Include="Fixie.TestAdapter" Version="4.2.0" />
     <PackageVersion Include="NUnit" Version="5.0.0" />
-    <PackageVersion Include="NUnit3TestAdapter" Version="6.3.1" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
     <PackageVersion Include="TUnit" Version="1.74.0" />
-    <PackageVersion Include="TUnit.Assertions" Version="1.88.0" />
+    <PackageVersion Include="TUnit.Assertions" Version="1.90.6" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.assert" Version="2.9.3" />
-    <PackageVersion Include="xunit.v3.assert" Version="4.0.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="xunit.v3.assert" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <!-- 0.16.1 is the newest release compatible with Expecto 11.x; 1.0.0 pins Expecto to <10.0.0. -->
     <PackageVersion Include="YoloDev.Expecto.TestSdk" Version="0.16.1" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
@@ -33,7 +33,7 @@
     <PackageVersion Include="System.Collections.Immutable" Version="10.0.15" />
     <PackageVersion Include="System.Composition.AttributedModel" Version="11.0.0" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
-    <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.37.0.15768" />
+    <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <PackageVersion Include="System.Text.Json" Version="11.0.0" />
     <PackageVersion Include="System.Xml.XDocument" Version="4.3.0" />
     <!-- Peer benchmark packages: referenced only by benchmarks/Jeninnet.Assertions.Benchmarks, never by src/. -->
