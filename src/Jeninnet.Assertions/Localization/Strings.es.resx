@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -2809,5 +2809,23 @@
   </data>
   <data name="ARCH_FOLLOW_LAYERS" xml:space="preserve">
     <value>Se esperaba que los tipos seleccionados siguieran las dependencias de capas declaradas, pero se encontraron {0} infracción(es): {1}.</value>
+  </data>
+  <data name="STRING_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="OBJECT_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="COMPARABLE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="ENUM_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="DATE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
   </data>
 </root>

@@ -174,6 +174,17 @@ public class ObjectAssertionsTests {
     }
 
     [TestMethod]
+    public void NotBeOneOf_WithComparer_PassAndFail() {
+        object subject = "a";
+        subject.Should().NotBeOneOf(["x", "y"], StringComparer.OrdinalIgnoreCase);
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => subject.Should().NotBeOneOf(["x", "A"], StringComparer.OrdinalIgnoreCase));
+        Assert.AreEqual("Expected subject to not be one of x, A, but found a.", ex.Message);
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => subject.Should().NotBeOneOf((string?[])null!, StringComparer.OrdinalIgnoreCase));
+    }
+
+    [TestMethod]
     public void BeOneOf_WithoutComparer_UsesDefaultEquality() {
         object number = 42;
         number.Should().BeOneOf([41, 42, 43]);
@@ -182,6 +193,17 @@ public class ObjectAssertionsTests {
         Assert.AreEqual("Expected number to be one of 1, 2, but found 42.", ex.Message);
 
         Assert.ThrowsExactly<ArgumentNullException>(() => number.Should().BeOneOf((IEnumerable<object>)null!));
+    }
+
+    [TestMethod]
+    public void NotBeOneOf_WithoutComparer_PassAndFail() {
+        object number = 42;
+        number.Should().NotBeOneOf([1, 2, 3]);
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => number.Should().NotBeOneOf([41, 42]));
+        Assert.AreEqual("Expected number to not be one of 41, 42, but found 42.", ex.Message);
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => number.Should().NotBeOneOf((IEnumerable<object>)null!));
     }
 
     [TestMethod]

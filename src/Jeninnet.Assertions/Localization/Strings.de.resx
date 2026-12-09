@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -2810,5 +2810,23 @@
   </data>
   <data name="ARCH_FOLLOW_LAYERS" xml:space="preserve">
     <value>Es wurde erwartet, dass die ausgewählten Typen den deklarierten Schichtabhängigkeiten folgen, aber es wurden {0} Verstoß/Verstöße gefunden: {1}.</value>
+  </data>
+  <data name="STRING_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="OBJECT_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="COMPARABLE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="ENUM_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="DATE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
   </data>
 </root>

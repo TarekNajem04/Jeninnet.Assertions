@@ -15,6 +15,7 @@ internal static partial class StringKeys {
     internal const string STRING_BE_EQUIVALENT = "STRING_BE_EQUIVALENT";
     internal const string STRING_NOT_BE_EQUIVALENT = "STRING_NOT_BE_EQUIVALENT";
     internal const string STRING_BE_ONE_OF = "STRING_BE_ONE_OF";
+    internal const string STRING_NOT_BE_ONE_OF = "STRING_NOT_BE_ONE_OF";
     internal const string STRING_BE_NULL = "STRING_BE_NULL";
     internal const string STRING_NOT_BE_NULL = "STRING_NOT_BE_NULL";
     internal const string STRING_BE_EMPTY_NULL = "STRING_BE_EMPTY_NULL";

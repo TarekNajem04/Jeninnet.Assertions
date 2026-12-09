@@ -130,6 +130,33 @@ public class EnumAssertions<TEnum>(TEnum value, string? expression = null) : Ass
         return new(this);
     }
 
+    /// <summary>Asserts that the value does not equal any of <paramref name="expected"/>.</summary>
+    /// <param name="expected">The candidate values.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<EnumAssertions<TEnum>> NotBeOneOf(params TEnum[] expected) =>
+        NotBeOneOf(expected, null);
+
+    /// <summary>Asserts that the value does not equal any of <paramref name="expected"/>.</summary>
+    /// <param name="expected">The candidate values.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<EnumAssertions<TEnum>> NotBeOneOf(IEnumerable<TEnum> expected, string? because = null, params object?[] becauseArgs) {
+        if(expected is null) {
+            throw new ArgumentNullException(nameof(expected));
+        }
+
+        var candidates = expected.ToList();
+        if(candidates.Contains(_value)) {
+            Fail(Strings.Format(StringKeys.ENUM_NOT_BE_ONE_OF, Expression, string.Join(", ", candidates.Select(Format)), Format(_value)), because, becauseArgs);
+        }
+
+        return new(this);
+    }
+
     /// <summary>Asserts that the value has the integral value <paramref name="expected"/>.</summary>
     /// <param name="expected">The expected underlying value.</param>
     /// <param name="because">The reason for the assertion, appended to the failure message.</param>

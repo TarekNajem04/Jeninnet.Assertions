@@ -112,6 +112,24 @@ public class EnumTests {
     }
 
     [TestMethod]
+    public void NotBeOneOf_PassFailAndNull() {
+        const DayOfWeek day = DayOfWeek.Friday;
+        day.Should().NotBeOneOf(DayOfWeek.Monday, DayOfWeek.Sunday);
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => day.Should().NotBeOneOf(DayOfWeek.Monday, DayOfWeek.Friday));
+        Assert.AreEqual("Expected day to not be one of Monday, Friday, but found Friday.", ex.Message);
+
+        DayOfWeek? missing = null;
+        missing.Should().NotBeOneOf(DayOfWeek.Friday); // null is not among the concrete candidates
+
+        DayOfWeek? present = DayOfWeek.Friday;
+        var nullEx = Assert.ThrowsExactly<AssertionFailedException>(() => present.Should().NotBeOneOf(DayOfWeek.Friday));
+        Assert.AreEqual("Expected present to not be one of Friday, but found Friday.", nullEx.Message);
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => day.Should().NotBeOneOf((DayOfWeek[])null!));
+    }
+
+    [TestMethod]
     public void HaveValue_PassAndFail() {
         const DayOfWeek day = DayOfWeek.Friday;
         day.Should().HaveValue(5);

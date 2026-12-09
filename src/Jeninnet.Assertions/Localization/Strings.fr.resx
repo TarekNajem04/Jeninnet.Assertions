@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -164,5 +164,23 @@
   </data>
   <data name="SNAPSHOT_RECEIVED_PREVIEW" xml:space="preserve">
     <value>Contenu reçu :&#xA;{0}</value>
+  </data>
+  <data name="STRING_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="OBJECT_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="COMPARABLE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="ENUM_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="DATE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
   </data>
 </root>

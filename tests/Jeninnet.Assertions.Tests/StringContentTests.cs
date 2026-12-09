@@ -175,4 +175,17 @@ public class StringContentTests {
         var ex = Assert.ThrowsExactly<AssertionFailedException>(() => subject.Should().BeOneOf("a", "b"));
         Assert.AreEqual("Expected subject to be one of 'a', 'b', but found 'z'.", ex.Message);
     }
+
+    [TestMethod]
+    public void NotBeOneOf_PassWhenAbsent() {
+        const string subject = "z";
+        subject.Should().NotBeOneOf("a", "b", "c");
+    }
+
+    [TestMethod]
+    public void NotBeOneOf_FailsWhenPresent() {
+        const string subject = "b";
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => subject.Should().NotBeOneOf("a", "b"));
+        Assert.AreEqual("Expected subject to not be one of 'a', 'b', but found 'b'.", ex.Message);
+    }
 }

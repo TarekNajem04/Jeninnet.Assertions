@@ -38,6 +38,7 @@ internal static partial class StringKeys {
     internal const string DATE_NOT_HAVE_SECOND = "DATE_NOT_HAVE_SECOND";
     internal const string DATE_NOT_HAVE_MILLISECOND = "DATE_NOT_HAVE_MILLISECOND";
     internal const string DATE_BE_ONE_OF = "DATE_BE_ONE_OF";
+    internal const string DATE_NOT_BE_ONE_OF = "DATE_NOT_BE_ONE_OF";
     internal const string DATE_BE_IN_KIND = "DATE_BE_IN_KIND";
     internal const string DATE_NOT_BE_IN_KIND = "DATE_NOT_BE_IN_KIND";
     internal const string DATE_HAVE_OFFSET = "DATE_HAVE_OFFSET";

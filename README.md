@@ -1,4 +1,4 @@
-# Jeninnet.Assertions
+﻿# Jeninnet.Assertions
 
 <img src="assets/hero-diagnostic-surface.svg" alt="Jeninnet.Assertions — a failing assertion and the diagnostic message that names its subject" width="100%">
 
@@ -230,7 +230,7 @@ Expand any group to see its verbs; every backticked identifier is verified again
 <details>
 <summary><strong>object</strong> · Should()</summary>
 
-- Identity and shape: `Be`, `NotBe`, `BeSameAs`, `BeOfType`, `BeAssignableTo`, `Match`, `BeOneOf`
+- Identity and shape: `Be`, `NotBe`, `BeSameAs`, `BeOfType`, `BeAssignableTo`, `Match`, `BeOneOf` / `NotBeOneOf`
 - Graphs: `BeEquivalentTo` / `NotBeEquivalentTo` (object graphs)
 - Aggregation and custom equality: `SatisfyAllConditions` (direct extension, aggregates failures), custom `IEqualityComparer<T>` overloads
 - Serialization round trips: `BeXmlSerializable` / `BeJsonSerializable` / `BeDataContractSerializable`
@@ -334,7 +334,7 @@ Expand any group to see its verbs; every backticked identifier is verified again
 - Rank equality (`BeRankedEquallyTo` / `NotBeRankedEquallyTo`, `BeEquivalentTo`)
 - Signs and special values: `BePositive` / `BeNegative`, `BeApproximately`, `BeNaN`
 - Types: all primitive numerics, plus Half/Int128/UInt128/BigInteger and native-sized integers where the target framework supports them
-- `BeOneOf`, `Match` (+nullable with `HaveValue` / `NotHaveValue`)
+- `BeOneOf` / `NotBeOneOf`, `Match` (+nullable with `HaveValue` / `NotHaveValue`)
 
 </details>
 
@@ -356,8 +356,8 @@ Expand any group to see its verbs; every backticked identifier is verified again
 - Components: components (+negatives), `BeSameDateAs` (date part only), `TimeOnly` plural component aliases
 - Kinds and offsets: `BeIn(DateTimeKind)`, offsets, exact instant+offset match
 - `Guid`: `Guid` from text (+nullable with `HaveValue` / `NotHaveValue`)
-- Enums: flags, defined checks (`BeDefined` / `NotBeDefined`, `BeOneOf`, `HaveValue` / `NotHaveValue`, `Match`, cross-type `HaveSameNameAs` / `ValueAs` + negatives)
-- Sugar: `BeOneOf`, fluent date/time sugar
+- Enums: flags, defined checks (`BeDefined` / `NotBeDefined`, `BeOneOf` / `NotBeOneOf`, `HaveValue` / `NotHaveValue`, `Match`, cross-type `HaveSameNameAs` / `ValueAs` + negatives)
+- Sugar: `BeOneOf` / `NotBeOneOf`, fluent date/time sugar
 
 </details>
 

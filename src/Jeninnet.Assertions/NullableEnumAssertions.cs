@@ -134,6 +134,33 @@ public class NullableEnumAssertions<TEnum>(TEnum? value, string? expression = nu
         return new(this);
     }
 
+    /// <summary>Asserts that the value does not equal any of <paramref name="expected"/>.</summary>
+    /// <param name="expected">The candidate values.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<NullableEnumAssertions<TEnum>> NotBeOneOf(params TEnum[] expected) =>
+        NotBeOneOf(expected, null);
+
+    /// <summary>Asserts that the value does not equal any of <paramref name="expected"/>.</summary>
+    /// <param name="expected">The candidate values.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<NullableEnumAssertions<TEnum>> NotBeOneOf(IEnumerable<TEnum> expected, string? because = null, params object?[] becauseArgs) {
+        if(expected is null) {
+            throw new ArgumentNullException(nameof(expected));
+        }
+
+        // A null subject cannot match any concrete candidate, so null is accepted.
+        if(_value is not null && expected.Contains(_value.Value)) {
+            Fail(Strings.Format(StringKeys.ENUM_NOT_BE_ONE_OF, Expression, string.Join(", ", expected.Select(FormatValue)), Format(_value)), because, becauseArgs);
+        }
+
+        return new(this);
+    }
+
     /// <summary>Asserts that the value satisfies <paramref name="predicate"/>.</summary>
     /// <param name="predicate">The condition the value must satisfy.</param>
     /// <param name="because">The reason for the assertion, appended to the failure message.</param>

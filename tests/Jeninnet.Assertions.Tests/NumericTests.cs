@@ -341,4 +341,12 @@ public class NumericTests {
         unsigned.Should().Be(5UL);
         unsigned.Should().BePositive();
     }
+
+    [TestMethod]
+    public void NotBeOneOf_PassAndFail() {
+        5.Should().NotBeOneOf(1, 2, 3);
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => 5.Should().NotBeOneOf(4, 5));
+        Assert.AreEqual("Expected 5 to not be one of 4, 5, but found 5.", ex.Message);
+    }
 }

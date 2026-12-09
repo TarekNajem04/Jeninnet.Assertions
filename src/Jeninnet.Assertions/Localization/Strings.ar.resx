@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -2809,5 +2809,23 @@
   </data>
   <data name="ARCH_FOLLOW_LAYERS" xml:space="preserve">
     <value>المتوقع أن تتبع الأنواع المحددة اعتماديات الطبقات المعلنة، لكن وُجد {0} مخالفة/مخالفات: {1}.</value>
+  </data>
+  <data name="STRING_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>المتوقع من {0} ألا يكون أحد {1}، لكن وُجد {2}.</value>
+  </data>
+  <data name="OBJECT_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>المتوقع من {0} ألا يكون واحداً من {1}، لكن وُجد {2}.</value>
+  </data>
+  <data name="COMPARABLE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>المتوقع من {0} ألا يكون أحد {1}، لكن وُجد {2}.</value>
+  </data>
+  <data name="ENUM_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>المتوقع من {0} ألا يكون أحد {1}، لكن وُجد {2}.</value>
+  </data>
+  <data name="DATE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>المتوقع من {0} ألا يكون أحد {1}، لكن وُجد {2}.</value>
+  </data>
+  <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>المتوقع من {0} ألا يكون أحد {1}، لكن وُجد {2}.</value>
   </data>
 </root>

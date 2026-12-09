@@ -118,6 +118,22 @@ public class TimeOnlyTests {
     }
 
     [TestMethod]
+    public void NotBeOneOf_PassAndFail() {
+        _morning.Should().NotBeOneOf(_morning.AddHours(-1), _morning.AddHours(1));
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => _morning.Should().NotBeOneOf(_morning.AddHours(-1), _morning));
+        Assert.Contains("Expected _morning to not be one of", ex.Message);
+        Assert.Contains("but found", ex.Message);
+
+        TimeOnly? missing = null;
+        missing.Should().NotBeOneOf(_morning);
+
+        TimeOnly? present = _morning;
+        Assert.ThrowsExactly<AssertionFailedException>(() => present.Should().NotBeOneOf(_morning));
+        Assert.ThrowsExactly<ArgumentNullException>(() => _morning.Should().NotBeOneOf((TimeOnly[])null!));
+    }
+
+    [TestMethod]
     public void NotBeOnOr_Boundaries() {
         _morning.Should().NotBeOnOrAfter(_morning.AddHours(1));
         _morning.Should().NotBeOnOrBefore(_morning.AddHours(-1));

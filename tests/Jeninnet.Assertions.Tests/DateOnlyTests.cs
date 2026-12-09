@@ -49,6 +49,23 @@ public class DateOnlyTests {
     }
 
     [TestMethod]
+    public void NotBeOneOf_PassAndFail() {
+        _day.Should().NotBeOneOf(_day.AddDays(-1), _day.AddDays(1));
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => _day.Should().NotBeOneOf(_day.AddDays(-1), _day));
+        Assert.AreEqual("Expected _day to not be one of 05/09/2026, 05/10/2026, but found 05/10/2026.", ex.Message);
+
+        DateOnly? missing = null;
+        missing.Should().NotBeOneOf(_day);
+
+        DateOnly? present = _day;
+        var nullEx = Assert.ThrowsExactly<AssertionFailedException>(() => present.Should().NotBeOneOf(_day));
+        Assert.AreEqual("Expected present to not be one of 05/10/2026, but found 05/10/2026.", nullEx.Message);
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => _day.Should().NotBeOneOf((DateOnly[])null!));
+    }
+
+    [TestMethod]
     public void NotBeOnOr_Boundaries() {
         _day.Should().NotBeOnOrAfter(_day.AddDays(1));
         _day.Should().NotBeOnOrBefore(_day.AddDays(-1));

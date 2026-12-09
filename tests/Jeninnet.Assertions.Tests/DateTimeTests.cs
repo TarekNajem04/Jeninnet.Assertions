@@ -288,6 +288,23 @@ public class DateTimeTests {
     }
 
     [TestMethod]
+    public void NotBeOneOf_PassAndFail() {
+        _day.Should().NotBeOneOf(_day.AddDays(-1), _day.AddDays(1));
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => _day.Should().NotBeOneOf(_day.AddDays(-1), _day));
+        Assert.AreEqual("Expected _day to not be one of 05/09/2026 08:30:00, 05/10/2026 08:30:00, but found 05/10/2026 08:30:00.", ex.Message);
+
+        DateTime? missing = null;
+        missing.Should().NotBeOneOf(_day); // null subject not equal to a concrete candidate
+
+        DateTime? present = _day;
+        var nullEx = Assert.ThrowsExactly<AssertionFailedException>(() => present.Should().NotBeOneOf(_day));
+        Assert.AreEqual("Expected present to not be one of 05/10/2026 08:30:00, but found 05/10/2026 08:30:00.", nullEx.Message);
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => _day.Should().NotBeOneOf((DateTime[])null!));
+    }
+
+    [TestMethod]
     public void NotBeOnOr_Boundaries() {
         _day.Should().NotBeOnOrAfter(_day.AddDays(1));
         _day.Should().NotBeOnOrBefore(_day.AddDays(-1));

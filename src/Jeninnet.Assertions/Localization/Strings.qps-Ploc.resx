@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -2811,5 +2811,23 @@
   </data>
   <data name="ARCH_FOLLOW_LAYERS" xml:space="preserve">
     <value>[!! Éẋþéçţéð šéļéçţéð ţýþéš ţó ƒóļļóŵ ţĥé ðéçļáŕéð ļáýéŕ ðéþéñðéñçíéš, ƀúţ ƒóúñð {0} ṽíóļáţíóñ(š): {1}. !!]</value>
+  </data>
+  <data name="STRING_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="OBJECT_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="COMPARABLE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="ENUM_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="DATE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
   </data>
 </root>

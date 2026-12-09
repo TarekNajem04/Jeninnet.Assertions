@@ -172,6 +172,31 @@ public partial class NullableDateTimeOffsetAssertions(DateTimeOffset? value, str
     /// <exception cref="AssertionFailedException">The value matches none of the candidates.</exception>
     public AndConstraint<NullableDateTimeOffsetAssertions> BeOneOf(params DateTimeOffset?[] expected) => BeOneOf(expected, null, []);
 
+    /// <summary>Asserts that the value does not equal any of the <paramref name="expected"/> values.</summary>
+    /// <param name="expected">The candidate values, none of which may equal the subject.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<NullableDateTimeOffsetAssertions> NotBeOneOf(DateTimeOffset?[] expected, string? because = null, params object?[] becauseArgs) {
+        if(expected is null) {
+            throw new ArgumentNullException(nameof(expected));
+        }
+
+        if(expected.Contains(_value)) {
+            Fail(Strings.Format(StringKeys.DATE_NOT_BE_ONE_OF, Expression, string.Join(", ", expected.Select(Format)), Format(_value)), because, becauseArgs);
+        }
+
+        return new(this);
+    }
+
+    /// <summary>Asserts that the value does not equal any of the <paramref name="expected"/> values.</summary>
+    /// <param name="expected">The candidate values, none of which may equal the subject.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<NullableDateTimeOffsetAssertions> NotBeOneOf(params DateTimeOffset?[] expected) => NotBeOneOf(expected, null, []);
+
     /// <summary>Determines whether two nullable offsets represent the same instant with the same offset.</summary>
     /// <param name="left">The first value.</param>
     /// <param name="right">The second value.</param>

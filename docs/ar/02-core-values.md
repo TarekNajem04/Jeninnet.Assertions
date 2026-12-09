@@ -1,4 +1,4 @@
-<div dir="rtl">
+﻿<div dir="rtl">
 
 # الفصل ٢ — القيم الأساسية: <code dir="ltr">bool</code> و<code dir="ltr">object</code> والأرقام والنصوص
 
@@ -104,7 +104,7 @@ discount.Should().BeInRange(0, 10);
 
 </div>
 
-ترتيب الفحص هنا مقصود: نثبت الوجود أولًا ثم القيمة، فيقرؤها القارئ كجملة واحدة واضحة الترتيب. ومن التوكيدات الشائعة <code dir="ltr">BeGreaterThan()</code> و<code dir="ltr">BeLessThan()</code>، وصيغتاهما غير الحادَّتين <code dir="ltr">BeGreaterOrEqualTo()</code> و<code dir="ltr">BeLessOrEqualTo()</code>، والنطاق الشامل للطرفين <code dir="ltr">BeInRange(min, max)</code>، والإشارة <code dir="ltr">BePositive()</code> و<code dir="ltr">BeNegative()</code>، والصفر <code dir="ltr">BeZero()</code> و<code dir="ltr">NotBeZero()</code>، والقرب <code dir="ltr">BeApproximately(precision)</code> للقيم العشرية أو الفاصلة العائمة، والعضوية <code dir="ltr">BeOneOf(...)</code> للتحقُّق من انتماء القيمة إلى مجموعة محدَّدة.
+ترتيب الفحص هنا مقصود: نثبت الوجود أولًا ثم القيمة، فيقرؤها القارئ كجملة واحدة واضحة الترتيب. ومن التوكيدات الشائعة <code dir="ltr">BeGreaterThan()</code> و<code dir="ltr">BeLessThan()</code>، وصيغتاهما غير الحادَّتين <code dir="ltr">BeGreaterOrEqualTo()</code> و<code dir="ltr">BeLessOrEqualTo()</code>، والنطاق الشامل للطرفين <code dir="ltr">BeInRange(min, max)</code>، والإشارة <code dir="ltr">BePositive()</code> و<code dir="ltr">BeNegative()</code>، والصفر <code dir="ltr">BeZero()</code> و<code dir="ltr">NotBeZero()</code>، والقرب <code dir="ltr">BeApproximately(precision)</code> للقيم العشرية أو الفاصلة العائمة، والعضوية <code dir="ltr">BeOneOf(...)</code> / <code dir="ltr">NotBeOneOf(...)</code> للتحقُّق من انتماء القيمة إلى مجموعة محدَّدة أو استبعادها منها.
 
 <div dir="ltr">
 

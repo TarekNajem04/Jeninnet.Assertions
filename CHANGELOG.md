@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to this project will be documented in this file.
 
@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
+- `NotBeOneOf` parity for assertion types that expose `BeOneOf` (string/object/enum, comparable and numeric values, and date/time families), including the comparer-based object overload.
 
 - Analyzer migration reach: `JNA2003` rewrites simple statement-position assertion verbs
   (`Be`/`NotBe`, `BeTrue`/`BeFalse`, `BeNull`/`NotBeNull`, `Contain`/`NotContain`,
