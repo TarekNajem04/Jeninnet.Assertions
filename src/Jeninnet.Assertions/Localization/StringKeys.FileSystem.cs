@@ -20,6 +20,11 @@ internal static partial class StringKeys {
     internal const string FILE_HAVE_LENGTH_LESS_THAN = "FILE_HAVE_LENGTH_LESS_THAN";
     internal const string FILE_BE_EMPTY = "FILE_BE_EMPTY";
     internal const string FILE_NOT_BE_EMPTY = "FILE_NOT_BE_EMPTY";
+    internal const string FILE_HAVE_CONTENT = "FILE_HAVE_CONTENT";
+    internal const string FILE_NOT_HAVE_CONTENT = "FILE_NOT_HAVE_CONTENT";
+    internal const string FILE_CONTAIN_TEXT = "FILE_CONTAIN_TEXT";
+    internal const string FILE_NOT_CONTAIN_TEXT = "FILE_NOT_CONTAIN_TEXT";
+    internal const string FILE_READ_CONTENT = "FILE_READ_CONTENT";
     internal const string FILE_BE_READ_ONLY = "FILE_BE_READ_ONLY";
     internal const string FILE_NOT_BE_READ_ONLY = "FILE_NOT_BE_READ_ONLY";
     internal const string FILE_BE_HIDDEN = "FILE_BE_HIDDEN";

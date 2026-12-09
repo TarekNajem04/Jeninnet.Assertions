@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -2829,5 +2829,20 @@
   </data>
   <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
     <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="FILE_HAVE_CONTENT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ţó ĥàvé ÚŢƑ-8 çóñţéñţ {2}, ƀúţ ƒóúñð {3}. !!]</value>
+  </data>
+  <data name="FILE_NOT_HAVE_CONTENT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ñóţ ţó ĥàvé ÚŢƑ-8 çóñţéñţ {2}, ƀúţ îţ ðîð. !!]</value>
+  </data>
+  <data name="FILE_CONTAIN_TEXT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ţó çóñţàîñ ÚŢƑ-8 ţéẋţ {2}, ƀúţ ƒóúñð {3}. !!]</value>
+  </data>
+  <data name="FILE_NOT_CONTAIN_TEXT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ñóţ ţó çóñţàîñ ÚŢƑ-8 ţéẋţ {2}, ƀúţ ƒóúñð {3}. !!]</value>
+  </data>
+  <data name="FILE_READ_CONTENT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ŕéàð ƒîļé '{1}' àš ÚŢƑ-8 ţéẋţ, ƀúţ {2} óççúŕŕéð. !!]</value>
   </data>
 </root>

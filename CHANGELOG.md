@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `NotBeOneOf` parity for assertion types that expose `BeOneOf` (string/object/enum, comparable and numeric values, and date/time families), including the comparer-based object overload.
+- File content assertions for `FileInfo`: `HaveContent` / `NotHaveContent` (ordinal, UTF-8) and `ContainText` / `NotContainText` (ordinal, UTF-8), with clear missing-file/read-failure messages.
 
 - Analyzer migration reach: `JNA2003` rewrites simple statement-position assertion verbs
   (`Be`/`NotBe`, `BeTrue`/`BeFalse`, `BeNull`/`NotBeNull`, `Contain`/`NotContain`,

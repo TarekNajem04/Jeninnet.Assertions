@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -2827,5 +2827,20 @@
   </data>
   <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
     <value>المتوقع من {0} ألا يكون أحد {1}، لكن وُجد {2}.</value>
+  </data>
+  <data name="FILE_HAVE_CONTENT" xml:space="preserve">
+    <value>المتوقع من {0} ({1}) أن يكون محتواه (UTF-8) {2}، لكن وُجد {3}.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_CONTENT" xml:space="preserve">
+    <value>المتوقع من {0} ({1}) ألا يكون محتواه (UTF-8) {2}، لكنه كان كذلك.</value>
+  </data>
+  <data name="FILE_CONTAIN_TEXT" xml:space="preserve">
+    <value>المتوقع من {0} ({1}) أن يحتوي نص UTF-8 {2}، لكن وُجد {3}.</value>
+  </data>
+  <data name="FILE_NOT_CONTAIN_TEXT" xml:space="preserve">
+    <value>المتوقع من {0} ({1}) ألا يحتوي نص UTF-8 {2}، لكن وُجد {3}.</value>
+  </data>
+  <data name="FILE_READ_CONTENT" xml:space="preserve">
+    <value>المتوقع من {0} قراءة الملف '{1}' كنص UTF-8، لكن حدث {2}.</value>
   </data>
 </root>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -2828,5 +2828,20 @@
   </data>
   <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
     <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="FILE_HAVE_CONTENT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) den UTF-8-Inhalt {2} hat, aber {3} gefunden wurde.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_CONTENT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) nicht den UTF-8-Inhalt {2} hat, aber er war vorhanden.</value>
+  </data>
+  <data name="FILE_CONTAIN_TEXT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) den UTF-8-Text {2} enthält, aber {3} gefunden wurde.</value>
+  </data>
+  <data name="FILE_NOT_CONTAIN_TEXT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) den UTF-8-Text {2} nicht enthält, aber {3} gefunden wurde.</value>
+  </data>
+  <data name="FILE_READ_CONTENT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} die Datei '{1}' als UTF-8-Text liest, aber {2} ist aufgetreten.</value>
   </data>
 </root>

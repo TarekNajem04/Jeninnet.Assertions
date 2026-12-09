@@ -280,4 +280,90 @@ public class FileSystemAssertionsTests {
 
         root.Should().BeParentOf(child);
     }
+
+    [TestMethod]
+    public void File_Content_ExactMatch() {
+        using var environment = new TestEnvironment();
+        var file = new FileInfo(environment.CreateFile("note.txt", "hello"));
+
+        file.Should().HaveContent("hello").And.NotBeEmpty();
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().HaveContent("bye"));
+        Assert.Contains("to have UTF-8 content", ex.Message);
+        Assert.Contains(file.FullName, ex.Message);
+        Assert.Contains("hello", ex.Message);
+        Assert.Contains("bye", ex.Message);
+    }
+
+    [TestMethod]
+    public void File_Content_NotHaveContent() {
+        using var environment = new TestEnvironment();
+        var file = new FileInfo(environment.CreateFile("note.txt", "hello"));
+
+        file.Should().NotHaveContent("bye");
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().NotHaveContent("hello"));
+        Assert.Contains("not to have UTF-8 content", ex.Message);
+        Assert.Contains(file.FullName, ex.Message);
+    }
+
+    [TestMethod]
+    public void File_Content_ContainText() {
+        using var environment = new TestEnvironment();
+        var file = new FileInfo(environment.CreateFile("log.txt", "line1\nline2\nCafé ✓"));
+
+        file.Should().ContainText("line2").And.ContainText("Café ✓");
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().ContainText("missing"));
+        Assert.Contains("to contain UTF-8 text", ex.Message);
+        Assert.Contains(file.FullName, ex.Message);
+        Assert.Contains("missing", ex.Message);
+    }
+
+    [TestMethod]
+    public void File_Content_NotContainText() {
+        using var environment = new TestEnvironment();
+        var file = new FileInfo(environment.CreateFile("log.txt", "line1\nline2"));
+
+        file.Should().NotContainText("ERROR");
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().NotContainText("line2"));
+        Assert.Contains("not to contain UTF-8 text", ex.Message);
+        Assert.Contains(file.FullName, ex.Message);
+    }
+
+    [TestMethod]
+    public void File_Content_EmptyFile_And_MissingFile() {
+        using var environment = new TestEnvironment();
+        var empty = new FileInfo(environment.CreateFile("empty.txt"));
+        empty.Should().HaveContent(string.Empty).And.NotContainText("x");
+
+        var missing = new FileInfo(environment.Abs("missing.txt"));
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => missing.Should().HaveContent("x"));
+        Assert.AreEqual("Expected missing to exist, but it was not found.", ex.Message);
+
+        using var scope = new AssertionScope();
+        missing.Should().NotHaveContent("x");
+        missing.Should().ContainText("x");
+        missing.Should().NotContainText("x");
+        var failures = scope.Discard();
+        Assert.HasCount(3, failures);
+        foreach(var failure in failures) {
+            failure.Should().Contain("to exist, but it was not found.");
+        }
+    }
+
+    [TestMethod]
+    public void File_Content_GuardsAndBecause() {
+        using var environment = new TestEnvironment();
+        var file = new FileInfo(environment.CreateFile("note.txt", "hello"));
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => file.Should().HaveContent(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => file.Should().NotHaveContent(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => file.Should().ContainText(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => file.Should().NotContainText(null!));
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => file.Should().HaveContent("bye", "export {0}", "v1"));
+        Assert.Contains("because export v1", ex.Message);
+    }
 }

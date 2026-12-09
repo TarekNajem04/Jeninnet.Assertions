@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -182,5 +182,20 @@
   </data>
   <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
     <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="FILE_HAVE_CONTENT" xml:space="preserve">
+    <value>Expected {0} ({1}) to have UTF-8 content {2}, but found {3}.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_CONTENT" xml:space="preserve">
+    <value>Expected {0} ({1}) not to have UTF-8 content {2}, but it did.</value>
+  </data>
+  <data name="FILE_CONTAIN_TEXT" xml:space="preserve">
+    <value>Expected {0} ({1}) to contain UTF-8 text {2}, but found {3}.</value>
+  </data>
+  <data name="FILE_NOT_CONTAIN_TEXT" xml:space="preserve">
+    <value>Expected {0} ({1}) not to contain UTF-8 text {2}, but found {3}.</value>
+  </data>
+  <data name="FILE_READ_CONTENT" xml:space="preserve">
+    <value>Expected {0} to read file '{1}' as UTF-8 text, but {2} occurred.</value>
   </data>
 </root>

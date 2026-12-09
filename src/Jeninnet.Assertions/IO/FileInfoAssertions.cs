@@ -187,4 +187,123 @@ public sealed class FileInfoAssertions(FileInfo? value, string? expression = nul
 
         return new(Self);
     }
+
+    /// <summary>Asserts that the file content is exactly <paramref name="expected"/> when read as UTF-8 text.</summary>
+    /// <param name="expected">The expected full file content (ordinal comparison).</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The file is missing, cannot be read, or has different content.</exception>
+    public AndConstraint<FileInfoAssertions> HaveContent(string expected, string? because = null, params object?[] becauseArgs) {
+        if(expected is null) {
+            throw new ArgumentNullException(nameof(expected));
+        }
+
+        if(!TryReadContent(out var actual, because, becauseArgs)) {
+            return new(Self);
+        }
+
+        if(!string.Equals(actual, expected, StringComparison.Ordinal)) {
+            // Format values through the formatter so large/multiline content stays bounded and deterministic.
+            Fail(Strings.Format(StringKeys.FILE_HAVE_CONTENT, Expression, Subject!.FullName, FormatValue(expected), FormatValue(actual)), because, becauseArgs);
+        }
+
+        return new(Self);
+    }
+
+    /// <summary>Asserts that the file content is not exactly <paramref name="unexpected"/> when read as UTF-8 text.</summary>
+    /// <param name="unexpected">The content the file must not have (ordinal comparison).</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="unexpected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The file is missing, cannot be read, or has that content.</exception>
+    public AndConstraint<FileInfoAssertions> NotHaveContent(string unexpected, string? because = null, params object?[] becauseArgs) {
+        if(unexpected is null) {
+            throw new ArgumentNullException(nameof(unexpected));
+        }
+
+        if(!TryReadContent(out var actual, because, becauseArgs)) {
+            return new(Self);
+        }
+
+        if(string.Equals(actual, unexpected, StringComparison.Ordinal)) {
+            Fail(Strings.Format(StringKeys.FILE_NOT_HAVE_CONTENT, Expression, Subject!.FullName, FormatValue(unexpected)), because, becauseArgs);
+        }
+
+        return new(Self);
+    }
+
+    /// <summary>Asserts that the file content contains <paramref name="expected"/> when read as UTF-8 text.</summary>
+    /// <param name="expected">The required substring (ordinal comparison).</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The file is missing, cannot be read, or does not contain the text.</exception>
+    public AndConstraint<FileInfoAssertions> ContainText(string expected, string? because = null, params object?[] becauseArgs) {
+        if(expected is null) {
+            throw new ArgumentNullException(nameof(expected));
+        }
+
+        if(!TryReadContent(out var actual, because, becauseArgs)) {
+            return new(Self);
+        }
+
+        if(actual.IndexOf(expected, StringComparison.Ordinal) < 0) {
+            Fail(Strings.Format(StringKeys.FILE_CONTAIN_TEXT, Expression, Subject!.FullName, FormatValue(expected), FormatValue(actual)), because, becauseArgs);
+        }
+
+        return new(Self);
+    }
+
+    /// <summary>Asserts that the file content does not contain <paramref name="unexpected"/> when read as UTF-8 text.</summary>
+    /// <param name="unexpected">The forbidden substring (ordinal comparison).</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="unexpected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The file is missing, cannot be read, or contains the text.</exception>
+    public AndConstraint<FileInfoAssertions> NotContainText(string unexpected, string? because = null, params object?[] becauseArgs) {
+        if(unexpected is null) {
+            throw new ArgumentNullException(nameof(unexpected));
+        }
+
+        if(!TryReadContent(out var actual, because, becauseArgs)) {
+            return new(Self);
+        }
+
+        if(actual.IndexOf(unexpected, StringComparison.Ordinal) >= 0) {
+            Fail(Strings.Format(StringKeys.FILE_NOT_CONTAIN_TEXT, Expression, Subject!.FullName, FormatValue(unexpected), FormatValue(actual)), because, becauseArgs);
+        }
+
+        return new(Self);
+    }
+
+    /// <summary>Reads the file content as UTF-8 text, reporting a clear failure when the file cannot be read.</summary>
+    /// <param name="content">The file content when reading succeeds.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns><see langword="true"/> when the content was read.</returns>
+    private bool TryReadContent(out string content, string? because, object?[] becauseArgs) {
+        content = string.Empty;
+        if(!EnsureExists(because, becauseArgs)) {
+            return false;
+        }
+
+        try {
+            // UTF-8 is explicit so content assertions are deterministic across machines/locales.
+            content = File.ReadAllText(Subject!.FullName, Encoding.UTF8);
+            return true;
+        }
+        catch(IOException ex) {
+            Fail(Strings.Format(StringKeys.FILE_READ_CONTENT, Expression, Subject!.FullName, ex.GetType().Name), because, becauseArgs);
+            return false;
+        }
+        catch(UnauthorizedAccessException ex) {
+            Fail(Strings.Format(StringKeys.FILE_READ_CONTENT, Expression, Subject!.FullName, ex.GetType().Name), because, becauseArgs);
+            return false;
+        }
+    }
 }

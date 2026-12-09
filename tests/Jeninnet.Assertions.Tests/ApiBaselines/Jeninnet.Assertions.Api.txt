@@ -1029,12 +1029,16 @@ type Jeninnet.Assertions.IO.DirectoryInfoAssertions
 type Jeninnet.Assertions.IO.FileInfoAssertions
   ctor(System.IO.FileInfo, System.String)
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> BeEmpty(System.String, System.Object[])
+  method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> ContainText(System.String, System.String, System.Object[])
+  method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> HaveContent(System.String, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> HaveDirectory(System.String, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> HaveExtension(System.String, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> HaveLength(System.Int64, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> HaveLengthGreaterThan(System.Int64, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> HaveLengthLessThan(System.Int64, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> NotBeEmpty(System.String, System.Object[])
+  method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> NotContainText(System.String, System.String, System.Object[])
+  method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> NotHaveContent(System.String, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> NotHaveLength(System.Int64, System.String, System.Object[])
 type Jeninnet.Assertions.IO.FileSystemInfoAssertions<T,TAssertions>
   method Jeninnet.Assertions.AndConstraint<TAssertions> BeHidden(System.String, System.Object[])
