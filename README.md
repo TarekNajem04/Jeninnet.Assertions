@@ -365,7 +365,7 @@ Expand any group to see its verbs; every backticked identifier is verified again
 <summary><strong>Actions</strong> · Should() / FluentActions</summary>
 
 - Entry: `FluentActions`, or `Should()` on the delegate
-- Exceptions: `Throw`, `ThrowExactly`, `ThrowWithinAsync`, `NotThrow`, `NotThrowAfter`, `WithMessage` / `WithoutMessage`, `WithInnerException` / `WithInnerExceptionExactly`, `Where`, `WithParameterName`, `Which`
+- Exceptions: `Throw`, `ThrowExactly`, `ThrowWithinAsync`, `NotThrow`, `NotThrowAfter`, `WithMessage` / `WithoutMessage`, `WithInnerException` / `WithInnerExceptionExactly`, `WhichInnerException` / `WhichInnerExceptionExactly`, `Where`, `WithParameterName`, `Which`
 - Timing: `SucceedWithin`, delegate timing (`CompleteWithinAsync` / `NotCompleteWithinAsync`, `Which` result for `Func<Task<T>>`), `EventuallySatisfy` (+`PollingBackoff`)
 - Allocations and concurrency: `AllocateAtMost`, `AllocateLessThan` (+async), `BeThreadSafeAsync` on sync, async, and `Func<T>` actions (simultaneous copies, aggregated failures, deadlock detection)
 - Cancellation: `HonorCancellationAsync` / `CompleteDespiteCancellationAsync` on token-aware delegates

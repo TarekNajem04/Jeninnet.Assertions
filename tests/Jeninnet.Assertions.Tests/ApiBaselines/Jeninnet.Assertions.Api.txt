@@ -800,6 +800,8 @@ type Jeninnet.Assertions.ExceptionAssertions<TException>
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.ExceptionAssertions<TException>> WithMessage(System.String, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.ExceptionAssertions<TException>> WithParameterName(System.String, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.ExceptionAssertions<TException>> WithoutMessage(System.String, System.String, System.Object[])
+  method Jeninnet.Assertions.ExceptionAssertions<TInner> WhichInnerException<TInner>(System.String, System.Object[])
+  method Jeninnet.Assertions.ExceptionAssertions<TInner> WhichInnerExceptionExactly<TInner>(System.String, System.Object[])
   property TException Exception { get; }
   property TException Which { get; }
 type Jeninnet.Assertions.ExecutionTime

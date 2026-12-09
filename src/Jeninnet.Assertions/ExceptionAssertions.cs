@@ -11,11 +11,28 @@ namespace Jeninnet.Assertions;
 /// enabling further inspection of the exception instance.
 /// </summary>
 /// <typeparam name="TException">The type of the caught exception.</typeparam>
-/// <param name="exception">The caught exception instance to expose.</param>
-public class ExceptionAssertions<TException>(TException exception) where TException : Exception {
-    /// <summary>Gets the caught exception instance.</summary>
+public class ExceptionAssertions<TException> where TException : Exception {
+    private readonly TException? _exception;
+
+    /// <summary>Initializes a new instance for the caught exception.</summary>
+    /// <param name="exception">The caught exception instance to expose.</param>
     /// <exception cref="AssertionFailedException">Thrown if the exception instance is <see langword="null"/>.</exception>
-    public TException Exception { get; } = exception ?? throw new AssertionFailedException("Exception cannot be null.");
+    public ExceptionAssertions(TException exception)
+        : this(exception, throwOnNull: true) {
+    }
+
+    // Used when a soft assertion scope has already recorded a failure and execution continues.
+    private ExceptionAssertions(TException? exception, bool throwOnNull) {
+        if(throwOnNull && exception is null) {
+            throw new AssertionFailedException("Exception cannot be null.");
+        }
+
+        _exception = exception;
+    }
+
+    /// <summary>Gets the caught exception instance.</summary>
+    /// <exception cref="AssertionFailedException">The exception instance is not available.</exception>
+    public TException Exception => _exception ?? throw new AssertionFailedException("Exception cannot be null.");
 
     /// <summary>Gets the caught exception instance for continued assertions.</summary>
     public TException Which => Exception;
@@ -107,6 +124,40 @@ public class ExceptionAssertions<TException>(TException exception) where TExcept
         }
 
         return new(this);
+    }
+
+    /// <summary>Asserts that the inner exception is of type <typeparamref name="TInner"/> (derived types accepted) and returns assertions for it.</summary>
+    /// <typeparam name="TInner">The expected inner exception type.</typeparam>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="ExceptionAssertions{TException}"/> for asserting on the inner exception.</returns>
+    /// <exception cref="AssertionFailedException">The inner exception is missing or of a different type.</exception>
+    public ExceptionAssertions<TInner> WhichInnerException<TInner>(string? because = null, params object?[] becauseArgs) where TInner : Exception {
+        if(Exception.InnerException is TInner inner) {
+            return new(inner);
+        }
+
+        var actual = Exception.InnerException?.GetType().Name ?? "<null>";
+        AssertionScope.Fail(AssertionScope.AppendBecause(Strings.Format(StringKeys.EXCEPTION_INNER_BE, typeof(TInner).Name, actual), because, becauseArgs));
+        // Soft-scope records the failure and continues; provide a placeholder so chaining compiles without throwing a second assertion.
+        return new(default, throwOnNull: false);
+    }
+
+    /// <summary>Asserts that the inner exception is exactly of type <typeparamref name="TInner"/> (derived types fail) and returns assertions for it.</summary>
+    /// <typeparam name="TInner">The expected exact inner exception type.</typeparam>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="ExceptionAssertions{TException}"/> for asserting on the inner exception.</returns>
+    /// <exception cref="AssertionFailedException">The inner exception is missing or its type is not exactly <typeparamref name="TInner"/>.</exception>
+    public ExceptionAssertions<TInner> WhichInnerExceptionExactly<TInner>(string? because = null, params object?[] becauseArgs) where TInner : Exception {
+        if(Exception.InnerException?.GetType() == typeof(TInner)) {
+            return new((TInner)Exception.InnerException);
+        }
+
+        var actual = Exception.InnerException?.GetType().Name ?? "<null>";
+        AssertionScope.Fail(AssertionScope.AppendBecause(Strings.Format(StringKeys.EXCEPTION_INNER_BE_EXACTLY, typeof(TInner).Name, actual), because, becauseArgs));
+        // Soft-scope records the failure and continues; provide a placeholder so chaining compiles without throwing a second assertion.
+        return new(default, throwOnNull: false);
     }
 
     /// <summary>Asserts that the exception satisfies <paramref name="predicate"/>.</summary>
