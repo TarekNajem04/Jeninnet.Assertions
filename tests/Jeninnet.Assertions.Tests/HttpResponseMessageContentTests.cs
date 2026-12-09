@@ -132,4 +132,95 @@ public class HttpResponseMessageContentTests {
         var invalidEmpty = await Assert.ThrowsExactlyAsync<AssertionFailedException>(() => emptyContent.Should().HaveJsonContentAsync());
         Assert.Contains("to have valid JSON content, but parsing failed", invalidEmpty.Message);
     }
+
+    private sealed record Payload(int Id, string Name);
+
+    private sealed class CountingContent(string body) : HttpContent {
+        public int ReadCount { get; private set; }
+
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken) {
+            ReadCount++;
+            var bytes = Encoding.UTF8.GetBytes(body);
+            await stream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
+        }
+
+        protected override bool TryComputeLength(out long length) {
+            length = Encoding.UTF8.GetByteCount(body);
+            return true;
+        }
+    }
+
+    [TestMethod]
+    public async Task HaveJsonContentAsync_Typed_Pass() {
+        using var response = new HttpResponseMessage(HttpStatusCode.OK) {
+            Content = new StringContent("""{"Id":7,"Name":"ok"}""", Encoding.UTF8, "application/json"),
+        };
+
+        var which = await response.Should().HaveJsonContentAsync<Payload>();
+        Assert.IsNotNull(which.Which);
+        Assert.AreEqual(7, which.Which.Id);
+        Assert.AreEqual("ok", which.Which.Name);
+    }
+
+    [TestMethod]
+    public async Task HaveJsonContentAsync_Typed_UsesOptions() {
+        using var response = new HttpResponseMessage(HttpStatusCode.OK) {
+            Content = new StringContent("""{"id":7,"name":"ok"}""", Encoding.UTF8, "application/json"),
+        };
+
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var which = await response.Should().HaveJsonContentAsync<Payload>(options);
+        Assert.AreEqual(7, which.Which!.Id);
+    }
+
+    [TestMethod]
+    public async Task HaveJsonContentAsync_Typed_InvalidJsonFails() {
+        using var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("not json") };
+
+        var ex = await Assert.ThrowsExactlyAsync<AssertionFailedException>(() => response.Should().HaveJsonContentAsync<Payload>());
+        Assert.Contains("deserializable to Payload", ex.Message);
+        Assert.Contains("not json", ex.Message);
+    }
+
+    [TestMethod]
+    public async Task HaveJsonContentAsync_Typed_ShapeMismatchFails() {
+        using var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("\"text\"") };
+
+        // Deserializing a JSON string into an int fails with JsonException, which the assertion converts.
+        var ex = await Assert.ThrowsExactlyAsync<AssertionFailedException>(() => response.Should().HaveJsonContentAsync<int>());
+        Assert.Contains("deserializable to Int32", ex.Message);
+    }
+
+    [TestMethod]
+    public async Task HaveJsonContentAsync_Typed_NullResponseOrContentFails() {
+        HttpResponseMessage? missing = null;
+        var nullResponse = await Assert.ThrowsExactlyAsync<AssertionFailedException>(() => missing.Should().HaveJsonContentAsync<Payload>());
+        Assert.AreEqual("Expected missing to have JSON content, but response is null.", nullResponse.Message);
+
+        // Default HttpResponseMessage.Content is an empty StringContent (not null), so deserialization fails with a clear message.
+        using var emptyContent = new HttpResponseMessage(HttpStatusCode.OK);
+        var invalidEmpty = await Assert.ThrowsExactlyAsync<AssertionFailedException>(() => emptyContent.Should().HaveJsonContentAsync<Payload>());
+        Assert.Contains("deserializable to Payload", invalidEmpty.Message);
+    }
+
+    [TestMethod]
+    public async Task HaveJsonContentAsync_Typed_HonorsCancellation() {
+        using var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new CancellableContent() };
+
+        await Assert.ThrowsExactlyAsync<TaskCanceledException>(
+            () => response.Should().HaveJsonContentAsync<Payload>(cancellationToken: new CancellationToken(canceled: true)));
+    }
+
+    [TestMethod]
+    public async Task HaveJsonContentAsync_Typed_ReadsBodyOnce() {
+        var content = new CountingContent("""{"Id":1,"Name":"once"}""");
+        using var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+
+        var which = await response.Should().HaveJsonContentAsync<Payload>();
+        Assert.AreEqual(1, which.Which!.Id);
+        Assert.AreEqual(1, content.ReadCount);
+    }
 }

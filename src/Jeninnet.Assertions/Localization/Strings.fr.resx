@@ -198,4 +198,7 @@
   <data name="FILE_READ_CONTENT" xml:space="preserve">
     <value>Expected {0} to read file '{1}' as UTF-8 text, but {2} occurred.</value>
   </data>
+  <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
+    <value>Attendu que {0} ait un contenu JSON désérialisable en {1}, mais la désérialisation a échoué. Contenu : {2}</value>
+  </data>
 </root>

@@ -2845,4 +2845,7 @@
   <data name="FILE_READ_CONTENT" xml:space="preserve">
     <value>[!! Éẋþéçţéð {0} ţó ŕéàð ƒîļé '{1}' àš ÚŢƑ-8 ţéẋţ, ƀúţ {2} óççúŕŕéð. !!]</value>
   </data>
+  <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ĥàvé ĴŠÓÑ çóñţéñţ ðéšéŕîàļîżàƀļé ţó {1}, ƀúţ ðéšéŕîàļîżàţîóñ ƒàîļéð. Çóñţéñţ: {2} !!]</value>
+  </data>
 </root>

@@ -164,6 +164,8 @@ Read the body with the async verbs; the response is read exactly once, and every
 ```csharp
 var body = await response.Should().HaveStringContentAsync("{\"id\":1}");
 var json = await response.Should().HaveJsonContentAsync();
+var order = await response.Should().HaveJsonContentAsync<OrderDto>();
+order.Which!.Id.Should().Be(42);
 await response.Should().BeProblemDetailsAsync(title: "Bad request", status: 400, detail: "Missing id");
 ```
 

@@ -2843,4 +2843,7 @@
   <data name="FILE_READ_CONTENT" xml:space="preserve">
     <value>Expected {0} to read file '{1}' as UTF-8 text, but {2} occurred.</value>
   </data>
+  <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
+    <value>Expected {0} to have JSON content deserializable to {1}, but deserialization failed. Content: {2}</value>
+  </data>
 </root>

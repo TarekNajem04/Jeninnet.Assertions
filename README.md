@@ -412,7 +412,7 @@ Expand any group to see its verbs; every backticked identifier is verified again
 
 - Status: `HaveStatusCode`, `BeSuccessful`, `BeRedirect` / `NotBeRedirect`, `BeClientError`, `BeServerError`, `BeNoContent`
 - Headers and metadata: `HaveHeader` (response + content), `HaveContentType`, `HaveContentLength`, `HaveVersion`, `HaveReasonPhrase`, `HaveETag`, `HaveRetryAfter`, `HaveLocation`, `HaveCookie`
-- Async body: `HaveStringContentAsync` (exact/predicate), `HaveJsonContentAsync`, `BeProblemDetailsAsync` — all token-aware and read the body once
+- Async body: `HaveStringContentAsync` (exact/predicate), `HaveJsonContentAsync` / `HaveJsonContentAsync<T>` (typed, options-aware), `BeProblemDetailsAsync` — all token-aware and read the body once
 
 </details>
 

@@ -1009,6 +1009,7 @@ type Jeninnet.Assertions.HttpResponseMessageAssertions
   method System.Threading.Tasks.Task<Jeninnet.Assertions.WhichConstraint<System.String>> HaveStringContentAsync(System.Func<System.String,System.Boolean>, System.String, System.Threading.CancellationToken, System.Object[])
   method System.Threading.Tasks.Task<Jeninnet.Assertions.WhichConstraint<System.String>> HaveStringContentAsync(System.String, System.String, System.Threading.CancellationToken, System.Object[])
   method System.Threading.Tasks.Task<Jeninnet.Assertions.WhichConstraint<System.Text.Json.Nodes.JsonNode>> HaveJsonContentAsync(System.String, System.Threading.CancellationToken, System.Object[])
+  method System.Threading.Tasks.Task<Jeninnet.Assertions.WhichConstraint<T>> HaveJsonContentAsync<T>(System.Text.Json.JsonSerializerOptions, System.String, System.Threading.CancellationToken, System.Object[])
 type Jeninnet.Assertions.IAssertionStrategy
   method abstract System.Collections.Generic.IEnumerable<System.String> DiscardFailures()
   method abstract System.Void HandleFailure(System.String)
