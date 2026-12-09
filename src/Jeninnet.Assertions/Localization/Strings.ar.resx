@@ -2846,4 +2846,10 @@
   <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
     <value>المتوقع من {0} أن يحتوي محتوى JSON قابلاً لإلغاء التسلسل إلى {1}، لكن فشل إلغاء التسلسل. المحتوى: {2}</value>
   </data>
+  <data name="DIRECTORY_NOT_CONTAIN_FILE" xml:space="preserve">
+    <value>المتوقع من {0} ألا يحتوي الملف '{1}' داخل '{2}'، لكنه موجود.</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
+    <value>المتوقع من {0} ألا يحتوي المجلد '{1}' داخل '{2}'، لكنه موجود.</value>
+  </data>
 </root>

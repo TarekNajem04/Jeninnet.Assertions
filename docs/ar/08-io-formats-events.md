@@ -363,6 +363,7 @@ file.Should().Exist()
 
 var inbox = new DirectoryInfo(env.Abs("inbox"));
 inbox.Should().ContainFile("order.json")
+    .And.NotContainFile("tmp.txt")
     .And.HaveFileCount(1)
     .And.BeParentOf(file);
 

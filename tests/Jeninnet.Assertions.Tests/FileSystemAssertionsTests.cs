@@ -282,6 +282,39 @@ public class FileSystemAssertionsTests {
     }
 
     [TestMethod]
+    public void Directory_NotContainFile_And_NotContainDirectory() {
+        using var environment = new TestEnvironment();
+        environment.CreateFile("keep.txt", "x");
+        Directory.CreateDirectory(Path.Combine(environment.Root, "keep.dir"));
+        var directory = new DirectoryInfo(environment.Root);
+
+        directory.Should().NotContainFile("missing.txt").And.NotContainDirectory("missing.dir");
+
+        var fileEx = Assert.ThrowsExactly<AssertionFailedException>(() => directory.Should().NotContainFile("keep.txt"));
+        Assert.Contains("not to contain file", fileEx.Message);
+        Assert.Contains("keep.txt", fileEx.Message);
+        Assert.Contains(directory.FullName, fileEx.Message);
+
+        var dirEx = Assert.ThrowsExactly<AssertionFailedException>(() => directory.Should().NotContainDirectory("keep.dir"));
+        Assert.Contains("not to contain directory", dirEx.Message);
+        Assert.Contains("keep.dir", dirEx.Message);
+    }
+
+    [TestMethod]
+    public void Directory_NotContain_Guards_And_MissingDirectory() {
+        using var environment = new TestEnvironment();
+        var directory = new DirectoryInfo(environment.Root);
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => directory.Should().NotContainFile(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => directory.Should().NotContainDirectory(null!));
+
+        var missing = new DirectoryInfo(environment.Abs("missing-dir"));
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => missing.Should().NotContainFile("a.txt", "cleanup {0}", "temp"));
+        Assert.Contains("to exist, but it was not found", ex.Message);
+        Assert.Contains("because cleanup temp", ex.Message);
+    }
+
+    [TestMethod]
     public void File_Content_ExactMatch() {
         using var environment = new TestEnvironment();
         var file = new FileInfo(environment.CreateFile("note.txt", "hello"));

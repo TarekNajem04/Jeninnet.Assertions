@@ -453,7 +453,7 @@ Expand any group to see its verbs; every backticked identifier is verified again
 
 - Entry: `TestEnvironment`
 - Isolated directories, files, trees, locks, inaccessible simulation, and root-contained relative paths
-- FileInfo / DirectoryInfo assertions: `Exist` / `NotExist`, names and paths, length bounds, empty checks, attributes, UTC timestamps, parent relationships, contents (`HaveContent` / `NotHaveContent`, `ContainText` / `NotContainText`), and top-level counts
+- FileInfo / DirectoryInfo assertions: `Exist` / `NotExist`, names and paths, length bounds, empty checks, attributes, UTC timestamps, parent relationships, contents (`HaveContent` / `NotHaveContent`, `ContainText` / `NotContainText`), top-level presence/absence (`ContainFile` / `NotContainFile`, `ContainDirectory` / `NotContainDirectory`), and top-level counts
 
 </details>
 

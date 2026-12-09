@@ -91,6 +91,52 @@ public sealed class DirectoryInfoAssertions(DirectoryInfo? value, string? expres
         return new(Self);
     }
 
+    /// <summary>Asserts that the directory does not contain a top-level file named <paramref name="name"/>.</summary>
+    /// <param name="name">The file name that must not exist.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The directory is missing, inaccessible, or contains the file.</exception>
+    public AndConstraint<DirectoryInfoAssertions> NotContainFile(string name, string? because = null, params object?[] becauseArgs) {
+        if(name is null) {
+            throw new ArgumentNullException(nameof(name));
+        }
+
+        if(!TryGetEntries(out var entries, because, becauseArgs)) {
+            return new(Self);
+        }
+
+        if(entries.OfType<FileInfo>().Any(file => string.Equals(file.Name, name, PathComparison))) {
+            Fail(Strings.Format(StringKeys.DIRECTORY_NOT_CONTAIN_FILE, Expression, name, Subject!.FullName), because, becauseArgs);
+        }
+
+        return new(Self);
+    }
+
+    /// <summary>Asserts that the directory does not contain a top-level child directory named <paramref name="name"/>.</summary>
+    /// <param name="name">The directory name that must not exist.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The directory is missing, inaccessible, or contains the child directory.</exception>
+    public AndConstraint<DirectoryInfoAssertions> NotContainDirectory(string name, string? because = null, params object?[] becauseArgs) {
+        if(name is null) {
+            throw new ArgumentNullException(nameof(name));
+        }
+
+        if(!TryGetEntries(out var entries, because, becauseArgs)) {
+            return new(Self);
+        }
+
+        if(entries.OfType<DirectoryInfo>().Any(directory => string.Equals(directory.Name, name, PathComparison))) {
+            Fail(Strings.Format(StringKeys.DIRECTORY_NOT_CONTAIN_DIRECTORY, Expression, name, Subject!.FullName), because, becauseArgs);
+        }
+
+        return new(Self);
+    }
+
     /// <summary>Asserts that the directory contains exactly <paramref name="expected"/> top-level files.</summary>
     /// <param name="expected">The expected file count.</param>
     /// <param name="because">The reason for the assertion, appended to the failure message.</param>

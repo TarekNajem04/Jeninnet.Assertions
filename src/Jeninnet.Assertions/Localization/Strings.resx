@@ -2846,4 +2846,10 @@
   <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
     <value>Expected {0} to have JSON content deserializable to {1}, but deserialization failed. Content: {2}</value>
   </data>
+  <data name="DIRECTORY_NOT_CONTAIN_FILE" xml:space="preserve">
+    <value>Expected {0} not to contain file '{1}' in '{2}', but it did.</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
+    <value>Expected {0} not to contain directory '{1}' in '{2}', but it did.</value>
+  </data>
 </root>

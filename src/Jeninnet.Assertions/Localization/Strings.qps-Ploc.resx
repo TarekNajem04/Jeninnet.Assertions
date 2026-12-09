@@ -2848,4 +2848,10 @@
   <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
     <value>[!! Éẋþéçţéð {0} ţó ĥàvé ĴŠÓÑ çóñţéñţ ðéšéŕîàļîżàƀļé ţó {1}, ƀúţ ðéšéŕîàļîżàţîóñ ƒàîļéð. Çóñţéñţ: {2} !!]</value>
   </data>
+  <data name="DIRECTORY_NOT_CONTAIN_FILE" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ñóţ ţó çóñţàîñ ƒîļé '{1}' îñ '{2}', ƀúţ îţ ðîð. !!]</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ñóţ ţó çóñţàîñ ðîŕéçţóŕý '{1}' îñ '{2}', ƀúţ îţ ðîð. !!]</value>
+  </data>
 </root>

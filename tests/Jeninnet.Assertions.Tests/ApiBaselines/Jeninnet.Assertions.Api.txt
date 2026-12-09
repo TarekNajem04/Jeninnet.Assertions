@@ -1027,6 +1027,8 @@ type Jeninnet.Assertions.IO.DirectoryInfoAssertions
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.DirectoryInfoAssertions> HaveDirectoryCount(System.Int32, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.DirectoryInfoAssertions> HaveFileCount(System.Int32, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.DirectoryInfoAssertions> NotBeEmpty(System.String, System.Object[])
+  method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.DirectoryInfoAssertions> NotContainDirectory(System.String, System.String, System.Object[])
+  method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.DirectoryInfoAssertions> NotContainFile(System.String, System.String, System.Object[])
 type Jeninnet.Assertions.IO.FileInfoAssertions
   ctor(System.IO.FileInfo, System.String)
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> BeEmpty(System.String, System.Object[])
