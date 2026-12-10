@@ -1,6 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup Label="Target frameworks">
+        <!-- TUnit requires net8.0+; intentionally narrower than $(RuntimeTargetFrameworks). -->
         <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
         <!-- Clear the repo-wide single TargetFramework so cross-targeting dispatch runs. -->
         <TargetFramework Condition="'$(TargetFrameworks)' != ''"></TargetFramework>

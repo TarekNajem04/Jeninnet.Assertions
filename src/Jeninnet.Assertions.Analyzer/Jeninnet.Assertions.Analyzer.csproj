@@ -1,7 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup Label="Analyzer packaging">
         <!-- Analyzers target netstandard2.0 to load in every Roslyn host. -->
+        <!-- Roslyn analyzers target netstandard2.0; not a runtime target. -->
         <TargetFramework>netstandard2.0</TargetFramework>
         <!-- The assembly ships under analyzers/, never as a runtime library. -->
         <IncludeBuildOutput>false</IncludeBuildOutput>
