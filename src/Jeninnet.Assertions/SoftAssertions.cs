@@ -39,7 +39,7 @@ public sealed class SoftAssertions : IDisposable {
     /// Gets a snapshot of the structured failures collected so far, in report order. Empty until
     /// <see cref="Collect"/> is called or after a report, and cleared by <see cref="ThenReport"/>.
     /// </summary>
-    public IReadOnlyList<AssertionFailure> Failures {
+    public IReadOnlyList<AssertionFailure> Failures { // NOSONAR S2365: intentional defensive snapshot; scope failures can change while collecting.
         get {
             var scope = _scope;
             return scope is null ? Array.Empty<AssertionFailure>() : [.. scope.StructuredFailures];

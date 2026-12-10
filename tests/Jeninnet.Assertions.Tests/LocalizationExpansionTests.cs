@@ -22,8 +22,9 @@ public class LocalizationExpansionTests {
 
     [TestMethod]
     public void PseudoLocale_CanonicalCultureName_ReadsSatelliteResource() {
-        // On the pinned .NET 11 runtime CultureInfo canonicalizes the pseudo-locale to
-        // qps-Ploc; that is the casing the package satellite must use to avoid NETSDK1187.
+        // CultureInfo canonicalizes the pseudo-locale name to "qps-Ploc", but the satellite
+        // resource folder must use the lowercase "qps-ploc" casing expected by .NET 11 SDKs
+        // to avoid NETSDK1187.
         var culture = new CultureInfo("qps-ploc");
         Assert.AreEqual("qps-Ploc", culture.Name);
 

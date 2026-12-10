@@ -1,4 +1,4 @@
-# Contributing to Jeninnet.Assertions
+﻿# Contributing to Jeninnet.Assertions
 
 Thank you for your interest in Jeninnet.Assertions.
 
@@ -136,7 +136,7 @@ Failure messages live in `src/Jeninnet.Assertions/Localization/`. Adding a langu
 - **No unreviewed machine translation.** A native or fluent reviewer should approve the file before release.
 - Translate the `because` glue (`MESSAGE_BECAUSE`) and the scope header (`SCOPE_ASSERTION_FAILURES`); they are user-facing text.
 - Guard exceptions (`ArgumentNullException` and friends) stay in English by design.
-- `Strings.qps-Ploc.resx` is a commit-time pseudo-localization used to detect hardcoded text; it is shipped as a testing aid and is not a user language. Keep its `qps-Ploc` casing: the pinned .NET SDK canonicalizes `qps-ploc` to `qps-Ploc`, and the opposite casing makes SDK 11 consumers report NETSDK1187 (see dotnet/sdk#53815 for the cross-SDK flip-flop).
+- `Strings.qps-ploc.resx` is a commit-time pseudo-localization used to detect hardcoded text; it is shipped as a testing aid and is not a user language. Keep its `qps-ploc` casing: current .NET 11 SDKs normalize `qps-Ploc` to `qps-ploc` and emit NETSDK1187 for the opposite casing (see dotnet/sdk#53815 for cross-SDK flip-flop history).
 
 ## Future Contributor Program
 

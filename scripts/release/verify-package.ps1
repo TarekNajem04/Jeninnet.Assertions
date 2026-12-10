@@ -4,7 +4,7 @@
   Verifies the contents of a packed Jeninnet.Assertions package without publishing it.
 .DESCRIPTION
   Checks the five target-framework assets, XML documentation, README/icon, nuspec
-  metadata (repository commit, license, dependency groups), the canonical qps-Ploc
+  metadata (repository commit, license, dependency groups), the canonical qps-ploc
   satellite required by the pinned SDK, and the sibling symbol package. Fails when
   source, test, or private files leak into either archive.
 .PARAMETER PackageDirectory
@@ -29,7 +29,7 @@ param(
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $targetFrameworks = @('netstandard2.0', 'net6.0', 'net8.0', 'net10.0', 'net11.0')
-$pseudoLocale = 'qps-Ploc'
+$pseudoLocale = 'qps-ploc'
 $failures = [System.Collections.Generic.List[string]]::new()
 
 function Add-Failure([string]$Message) {

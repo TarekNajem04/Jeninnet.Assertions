@@ -39,8 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The package ships its pseudo-locale satellite as `qps-Ploc`, the casing that .NET SDK 11.0.100
-  canonicalizes `qps-ploc` to, so consumers on the pinned SDK no longer see NETSDK1187.
+- The package ships its pseudo-locale satellite as `qps-ploc` (the casing expected by current
+  .NET 11 SDKs), so consumers no longer see NETSDK1187.
 
 ## [1.2.0.0] - 2026-11-15
 
