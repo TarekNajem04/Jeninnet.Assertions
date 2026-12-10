@@ -65,13 +65,15 @@ public sealed class EventMonitor : IDisposable, IMonitor<OccurredEvent> {
     public object Subject => _source;
 
     /// <summary>Gets a snapshot of the events observed so far.</summary>
-    public IReadOnlyList<OccurredEvent> OccurredEvents { // NOSONAR S2365: intentional defensive snapshot; the list is mutable and accessed under lock.
+#pragma warning disable S2365 // Intentional defensive snapshot; the list is mutable and accessed under lock.
+    public IReadOnlyList<OccurredEvent> OccurredEvents {
         get {
             lock(_lock) {
                 return [.. _events];
             }
         }
     }
+#pragma warning restore S2365
 
     /// <summary>Gets a snapshot of the events observed so far.</summary>
     public IReadOnlyList<OccurredEvent> MonitoredEvents => OccurredEvents;
