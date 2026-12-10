@@ -263,6 +263,9 @@ inbox.Should().ContainFile("order.json")
 
 file.Should().HaveContent("{"id":1}")
     .And.ContainText(""id"");
+
+var other = new FileInfo(env.CreateFile("inbox/order-copy.json", "{"id":1}"));
+file.Should().HaveSameContentAs(other);
 ```
 
 Directory contents and counts are top-level by default. `HaveContent`/`NotHaveContent` compare the full file as UTF-8 text (ordinal). `ContainText`/`NotContainText` check a UTF-8 substring. Timestamps compare in UTC and require an explicit tolerance because file-system precision varies; local values are converted and unspecified values are treated as UTC. `ReadOnly` and `Hidden` are Windows attributes: the runtime may derive `ReadOnly` from Unix permissions, while `Hidden` is not inferred from a leading dot. Missing subjects fail with an existence message instead of `FileNotFoundException`.

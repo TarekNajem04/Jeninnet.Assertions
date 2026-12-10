@@ -2854,4 +2854,10 @@
   <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
     <value>[!! Éẋþéçţéð {0} ñóţ ţó çóñţàîñ ðîŕéçţóŕý '{1}' îñ '{2}', ƀúţ îţ ðîð. !!]</value>
   </data>
+  <data name="FILE_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ţó ĥàvé ţĥé šàɱé çóñţéñţ àš '{2}', ƀúţ ţĥéý ðîƒƒéŕéð. !!]</value>
+  </data>
+  <data name="FILE_NOT_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ñóţ ţó ĥàvé ţĥé šàɱé çóñţéñţ àš '{2}', ƀúţ ţĥéý ðîð. !!]</value>
+  </data>
 </root>

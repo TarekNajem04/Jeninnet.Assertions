@@ -1041,10 +1041,12 @@ type Jeninnet.Assertions.IO.FileInfoAssertions
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> HaveLength(System.Int64, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> HaveLengthGreaterThan(System.Int64, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> HaveLengthLessThan(System.Int64, System.String, System.Object[])
+  method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> HaveSameContentAs(System.IO.FileInfo, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> NotBeEmpty(System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> NotContainText(System.String, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> NotHaveContent(System.String, System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> NotHaveLength(System.Int64, System.String, System.Object[])
+  method Jeninnet.Assertions.AndConstraint<Jeninnet.Assertions.IO.FileInfoAssertions> NotHaveSameContentAs(System.IO.FileInfo, System.String, System.Object[])
 type Jeninnet.Assertions.IO.FileSystemInfoAssertions<T,TAssertions>
   method Jeninnet.Assertions.AndConstraint<TAssertions> BeHidden(System.String, System.Object[])
   method Jeninnet.Assertions.AndConstraint<TAssertions> BeParentOf(System.IO.FileSystemInfo, System.String, System.Object[])

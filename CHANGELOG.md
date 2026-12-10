@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `NotBeOneOf` parity for assertion types that expose `BeOneOf` (string/object/enum, comparable and numeric values, and date/time families), including the comparer-based object overload.
 - File content assertions for `FileInfo`: `HaveContent` / `NotHaveContent` (ordinal, UTF-8) and `ContainText` / `NotContainText` (ordinal, UTF-8), with clear missing-file/read-failure messages.
+- File content comparison assertions for `FileInfo`: `HaveSameContentAs` / `NotHaveSameContentAs` compare file bytes with clear missing-file/read-failure messages.
 - Typed HTTP JSON assertion: `HaveJsonContentAsync<T>` deserializes the response body with optional `JsonSerializerOptions`, returning the value and reporting clear failures for invalid/unexpected JSON.
 - Directory negative assertions: `NotContainFile` and `NotContainDirectory` for top-level entries, with clear failure messages.
 - Exception chaining: `WhichInnerException<TInner>()` and `WhichInnerExceptionExactly<TInner>()` return assertions for the inner exception (non-breaking addition alongside existing checks).

@@ -369,6 +369,9 @@ inbox.Should().ContainFile("order.json")
 
 file.Should().HaveContent("{"id":1}")
     .And.ContainText(""id"");
+
+var other = new FileInfo(env.CreateFile("inbox/order-copy.json", "{"id":1}"));
+file.Should().HaveSameContentAs(other);
 ```
 
 </div>

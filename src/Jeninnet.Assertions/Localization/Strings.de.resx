@@ -2853,4 +2853,10 @@
   <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
     <value>Es wurde erwartet, dass {0} das Verzeichnis '{1}' in '{2}' nicht enthält, aber es war vorhanden.</value>
   </data>
+  <data name="FILE_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) denselben Inhalt wie '{2}' hat, aber sie unterschieden sich.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) nicht denselben Inhalt wie '{2}' hat, aber er war identisch.</value>
+  </data>
 </root>

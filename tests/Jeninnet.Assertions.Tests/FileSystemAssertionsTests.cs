@@ -387,6 +387,37 @@ public class FileSystemAssertionsTests {
     }
 
     [TestMethod]
+    public void File_SameContent_PassAndFail() {
+        using var environment = new TestEnvironment();
+        var a = new FileInfo(environment.CreateFile("a.bin", "same"));
+        var b = new FileInfo(environment.CreateFile("b.bin", "same"));
+        var c = new FileInfo(environment.CreateFile("c.bin", "diff"));
+
+        a.Should().HaveSameContentAs(b);
+        a.Should().NotHaveSameContentAs(c);
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => a.Should().HaveSameContentAs(c));
+        Assert.Contains("to have the same content as", ex.Message);
+        Assert.Contains(a.FullName, ex.Message);
+
+        var ex2 = Assert.ThrowsExactly<AssertionFailedException>(() => a.Should().NotHaveSameContentAs(b));
+        Assert.Contains("not to have the same content as", ex2.Message);
+    }
+
+    [TestMethod]
+    public void File_SameContent_Guards() {
+        using var environment = new TestEnvironment();
+        var a = new FileInfo(environment.CreateFile("a.bin", "x"));
+        var missing = new FileInfo(environment.Abs("missing.bin"));
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => a.Should().HaveSameContentAs(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => a.Should().NotHaveSameContentAs(null!));
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => a.Should().HaveSameContentAs(missing));
+        Assert.Contains("to exist, but it was not found.", ex.Message);
+    }
+
+    [TestMethod]
     public void File_Content_GuardsAndBecause() {
         using var environment = new TestEnvironment();
         var file = new FileInfo(environment.CreateFile("note.txt", "hello"));

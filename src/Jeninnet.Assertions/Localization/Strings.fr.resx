@@ -207,4 +207,10 @@
   <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
     <value>Attendu que {0} ne contienne pas le répertoire '{1}' dans '{2}', mais il est présent.</value>
   </data>
+  <data name="FILE_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Attendu que {0} ({1}) ait le même contenu que '{2}', mais ils différaient.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Attendu que {0} ({1}) n'ait pas le même contenu que '{2}', mais c'était le cas.</value>
+  </data>
 </root>

@@ -25,6 +25,8 @@ internal static partial class StringKeys {
     internal const string FILE_CONTAIN_TEXT = "FILE_CONTAIN_TEXT";
     internal const string FILE_NOT_CONTAIN_TEXT = "FILE_NOT_CONTAIN_TEXT";
     internal const string FILE_READ_CONTENT = "FILE_READ_CONTENT";
+    internal const string FILE_HAVE_SAME_CONTENT = "FILE_HAVE_SAME_CONTENT";
+    internal const string FILE_NOT_HAVE_SAME_CONTENT = "FILE_NOT_HAVE_SAME_CONTENT";
     internal const string FILE_BE_READ_ONLY = "FILE_BE_READ_ONLY";
     internal const string FILE_NOT_BE_READ_ONLY = "FILE_NOT_BE_READ_ONLY";
     internal const string FILE_BE_HIDDEN = "FILE_BE_HIDDEN";

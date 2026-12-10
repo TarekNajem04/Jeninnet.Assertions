@@ -2852,4 +2852,10 @@
   <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
     <value>المتوقع من {0} ألا يحتوي المجلد '{1}' داخل '{2}'، لكنه موجود.</value>
   </data>
+  <data name="FILE_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>المتوقع من {0} ({1}) أن يكون له نفس محتوى الملف '{2}'، لكنهما اختلفا.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>المتوقع من {0} ({1}) ألا يكون له نفس محتوى الملف '{2}'، لكنهما كانا متطابقين.</value>
+  </data>
 </root>
