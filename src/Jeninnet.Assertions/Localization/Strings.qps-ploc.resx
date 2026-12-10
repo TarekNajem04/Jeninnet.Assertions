@@ -2812,4 +2812,52 @@
   <data name="ARCH_FOLLOW_LAYERS" xml:space="preserve">
     <value>[!! Éẋþéçţéð šéļéçţéð ţýþéš ţó ƒóļļóŵ ţĥé ðéçļáŕéð ļáýéŕ ðéþéñðéñçíéš, ƀúţ ƒóúñð {0} ṽíóļáţíóñ(š): {1}. !!]</value>
   </data>
+  <data name="STRING_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="OBJECT_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="COMPARABLE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="ENUM_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="DATE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ñóţ ƀé óñé óƒ {1}, ƀúţ ƒóúñð {2}. !!]</value>
+  </data>
+  <data name="FILE_HAVE_CONTENT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ţó ĥàvé ÚŢƑ-8 çóñţéñţ {2}, ƀúţ ƒóúñð {3}. !!]</value>
+  </data>
+  <data name="FILE_NOT_HAVE_CONTENT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ñóţ ţó ĥàvé ÚŢƑ-8 çóñţéñţ {2}, ƀúţ îţ ðîð. !!]</value>
+  </data>
+  <data name="FILE_CONTAIN_TEXT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ţó çóñţàîñ ÚŢƑ-8 ţéẋţ {2}, ƀúţ ƒóúñð {3}. !!]</value>
+  </data>
+  <data name="FILE_NOT_CONTAIN_TEXT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ñóţ ţó çóñţàîñ ÚŢƑ-8 ţéẋţ {2}, ƀúţ ƒóúñð {3}. !!]</value>
+  </data>
+  <data name="FILE_READ_CONTENT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ŕéàð ƒîļé '{1}' àš ÚŢƑ-8 ţéẋţ, ƀúţ {2} óççúŕŕéð. !!]</value>
+  </data>
+  <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ţó ĥàvé ĴŠÓÑ çóñţéñţ ðéšéŕîàļîżàƀļé ţó {1}, ƀúţ ðéšéŕîàļîżàţîóñ ƒàîļéð. Çóñţéñţ: {2} !!]</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_FILE" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ñóţ ţó çóñţàîñ ƒîļé '{1}' îñ '{2}', ƀúţ îţ ðîð. !!]</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ñóţ ţó çóñţàîñ ðîŕéçţóŕý '{1}' îñ '{2}', ƀúţ îţ ðîð. !!]</value>
+  </data>
+  <data name="FILE_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ţó ĥàvé ţĥé šàɱé çóñţéñţ àš '{2}', ƀúţ ţĥéý ðîƒƒéŕéð. !!]</value>
+  </data>
+  <data name="FILE_NOT_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>[!! Éẋþéçţéð {0} ({1}) ñóţ ţó ĥàvé ţĥé šàɱé çóñţéñţ àš '{2}', ƀúţ ţĥéý ðîð. !!]</value>
+  </data>
 </root>

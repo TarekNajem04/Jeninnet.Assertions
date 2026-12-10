@@ -1,4 +1,4 @@
-# Chapter 2 — Core Values: `bool`, `object`, Numbers, and Strings
+﻿# Chapter 2 — Core Values: `bool`, `object`, Numbers, and Strings
 
 In Chapter 1, we focused on reading failure messages. Now we turn to the everyday values we check most often: booleans, objects, numbers, and strings.
 
@@ -80,7 +80,7 @@ Common numeric assertions:
 - `BePositive()` / `BeNegative()`
 - `BeZero()` / `NotBeZero()`
 - `BeApproximately(precision)` for decimals or floating point
-- `BeOneOf(params ...)` to check membership
+- `BeOneOf(params ...)` / `NotBeOneOf(params ...)` to check membership or exclusion
 
 ```csharp
 price.Should().BeApproximately(9.99m, precision: 0.01m);

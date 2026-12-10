@@ -4,4 +4,4 @@
 // Repository: https://github.com/TarekNajem04/Jeninnet.Assertions/
 // Licensed under the MIT License.
 //
-BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
+await BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).RunAsync(args);

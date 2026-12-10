@@ -32,6 +32,31 @@ public partial class StringAssertions {
     /// <exception cref="AssertionFailedException">The string equals none of the candidates.</exception>
     public AndConstraint<StringAssertions> BeOneOf(params string?[] expected) => BeOneOf(expected, null, []);
 
+    /// <summary>Asserts that the string does not equal any of the <paramref name="expected"/> values using ordinal comparison.</summary>
+    /// <param name="expected">The candidate values, none of which may equal the subject.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The string equals one of the candidates.</exception>
+    public AndConstraint<StringAssertions> NotBeOneOf(string?[] expected, string? because = null, params object?[] becauseArgs) {
+        if(expected is null) {
+            throw new ArgumentNullException(nameof(expected));
+        }
+
+        if(expected.Any(candidate => string.Equals(_value, candidate, StringComparison.Ordinal))) {
+            Fail(Strings.Format(StringKeys.STRING_NOT_BE_ONE_OF, Expression, Join(expected), Format(_value)), because, becauseArgs);
+        }
+
+        return new(this);
+    }
+
+    /// <summary>Asserts that the string does not equal any of the <paramref name="expected"/> values using ordinal comparison.</summary>
+    /// <param name="expected">The candidate values, none of which may equal the subject.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="AssertionFailedException">The string equals one of the candidates.</exception>
+    public AndConstraint<StringAssertions> NotBeOneOf(params string?[] expected) => NotBeOneOf(expected, null, []);
+
     /// <summary>Asserts that the string value is <see langword="null"/>.</summary>
     /// <param name="because">The reason for the assertion, appended to the failure message.</param>
     /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>

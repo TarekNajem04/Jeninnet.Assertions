@@ -1,4 +1,4 @@
-# Chapter 8 — The Outside World: Streams, XML, JSON, HTTP, Events, and I/O
+﻿# Chapter 8 — The Outside World: Streams, XML, JSON, HTTP, Events, and I/O
 
 Everything outside process memory is a boundary with potential failure modes: networks drop, files get locked, streams close unexpectedly, and events may or may not fire at the right time. Testing these boundaries directly often means testing the failure condition itself rather than your code's logic.
 
@@ -164,6 +164,8 @@ Read the body with the async verbs; the response is read exactly once, and every
 ```csharp
 var body = await response.Should().HaveStringContentAsync("{\"id\":1}");
 var json = await response.Should().HaveJsonContentAsync();
+var order = await response.Should().HaveJsonContentAsync<OrderDto>();
+order.Which!.Id.Should().Be(42);
 await response.Should().BeProblemDetailsAsync(title: "Bad request", status: 400, detail: "Missing id");
 ```
 
@@ -255,11 +257,18 @@ file.Should().Exist()
 
 var inbox = new DirectoryInfo(env.Abs("inbox"));
 inbox.Should().ContainFile("order.json")
+    .And.NotContainFile("tmp.txt")
     .And.HaveFileCount(1)
     .And.BeParentOf(file);
+
+file.Should().HaveContent("{"id":1}")
+    .And.ContainText(""id"");
+
+var other = new FileInfo(env.CreateFile("inbox/order-copy.json", "{"id":1}"));
+file.Should().HaveSameContentAs(other);
 ```
 
-Directory contents and counts are top-level by default. Timestamps compare in UTC and require an explicit tolerance because file-system precision varies; local values are converted and unspecified values are treated as UTC. `ReadOnly` and `Hidden` are Windows attributes: the runtime may derive `ReadOnly` from Unix permissions, while `Hidden` is not inferred from a leading dot. Missing subjects fail with an existence message instead of `FileNotFoundException`.
+Directory contents and counts are top-level by default. `HaveContent`/`NotHaveContent` compare the full file as UTF-8 text (ordinal). `ContainText`/`NotContainText` check a UTF-8 substring. Timestamps compare in UTC and require an explicit tolerance because file-system precision varies; local values are converted and unspecified values are treated as UTC. `ReadOnly` and `Hidden` are Windows attributes: the runtime may derive `ReadOnly` from Unix permissions, while `Hidden` is not inferred from a leading dot. Missing subjects fail with an existence message instead of `FileNotFoundException`.
 
 ### Simulating failure conditions
 

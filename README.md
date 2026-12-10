@@ -1,4 +1,4 @@
-# Jeninnet.Assertions
+﻿# Jeninnet.Assertions
 
 <img src="assets/hero-diagnostic-surface.svg" alt="Jeninnet.Assertions — a failing assertion and the diagnostic message that names its subject" width="100%">
 
@@ -110,11 +110,10 @@ Beyond the two `using` directives at the top, nothing above needs setup: `Assert
 ## License and independence
 
 This library is **MIT licensed** and depends on no test framework: nothing from MSTest, xUnit, or NUnit
-is required to use it, so it can be adopted inside any test project, commercial or not. It is designed
-in the spirit of existing assertion libraries such as FluentAssertions and others, while keeping its own
+is required to use it, so it can be adopted inside any test project, commercial or not. It keeps its own
 identity, vocabulary, and implementation. The assertion list below is the authoritative list of what it
-provides, and the book carries explicit migration maps for FluentAssertions, AwesomeAssertions, Shouldly, and
-NFluent ([chapter 10](docs/en/10-ecosystem.md) / [playbook](docs/en/10-migration.md); [الفصل ١٠](docs/ar/10-ecosystem.md) / [الدليل](docs/ar/10-migration.md)).
+provides; the optional analyzer is described later in this document
+([chapter 10](docs/en/10-ecosystem.md) / [الفصل ١٠](docs/ar/10-ecosystem.md)).
 
 ## Reliability (generated badges)
 
@@ -130,6 +129,24 @@ current source — `.\scripts\badges\generate.ps1` builds the library, runs the 
 | Third-party deps | The library has zero third-party runtime dependencies (only BCL shims on old TFMs) and references none of MSTest, xUnit, or NUnit. | `IndependenceTests` |
 | Target frameworks | The badge TFMs come straight from the library csproj `TargetFrameworks`: netstandard2.0 · net6.0 · net8.0 · net10.0 · net11.0, all built in Release. | `dotnet build … -c Release` |
 | Performance invariant | Hot verbs allocate nothing for message formatting on the success path (56–128 B in `PerformanceInvariantTests`, 656 B inside an `AssertionScope`) while failures format full diagnostics (1.2–2.2 KB for the measured scalar verbs), so a formatted success path cannot slip in unmeasured. | `PerformanceInvariantTests` |
+
+## Verify locally / تحقق محليًا
+
+Every claim above is reproducible from a clean checkout. No peer comparisons and no hand-written numbers — just commands and the results we require before any release.
+
+| Claim | Command | Expected result |
+|---|---|---|
+| Clean build | `dotnet build -c Release` | `0 Warning(s)`, `0 Error(s)` across all five TFMs |
+| Main suite | `dotnet test tests/Jeninnet.Assertions.Tests/Jeninnet.Assertions.Tests.csproj -c Release` | `Failed: 0` |
+| Analyzer suite | `dotnet test tests/Jeninnet.Assertions.Analyzer.Tests/Jeninnet.Assertions.Analyzer.Tests.csproj -c Release` | `Failed: 0` |
+| Per-TFM API surface | `dotnet test tests/Jeninnet.Assertions.Tests/Jeninnet.Assertions.Tests.csproj -c Release --filter FullyQualifiedName~TfmSurfaceTests` | `Failed: 0`; conditional APIs match the committed `Jeninnet.Assertions.TfmSurface.txt` |
+| Deterministic formatting | `dotnet format --verify-no-changes` | exit code `0`, no files changed |
+| Docs gates | `pwsh scripts/docs/check-doc-parity.ps1`, `check-readme-claims.ps1`, `check-localization.ps1`, `check-framework-docs.ps1` | all green |
+| API reference coverage | `pwsh scripts/docs/build-api-reference.ps1` then `pwsh scripts/docs/check-api-coverage.ps1` | every baseline type and representative member present |
+| Static analysis | `pwsh scripts/sonar/preview.ps1 -Local -WithCoverage -FailOnQualityGate` | `0 Issues`, Quality Gate `OK` |
+| Package hygiene | `dotnet pack src/Jeninnet.Assertions/Jeninnet.Assertions.csproj -c Release --output artifacts/packages` then `pwsh scripts/release/verify-package.ps1` | green, with no test-framework dependencies |
+
+Local Sonar needs a **User Token** in `SONAR_TOKEN_LOCAL` (My Account > Security > Tokens). A global analysis token can run the scanner but cannot read issues or the Quality Gate through the Web API. The full pre-release sequence is in [docs/release-checklist.md](docs/release-checklist.md).
 
 ## Features
 
@@ -177,8 +194,8 @@ current source — `.\scripts\badges\generate.ps1` builds the library, runs the 
 - **Measured performance** — a tested invariant guarantees hot verbs (`Be`, `BeTrue`, `Contain`, `HaveCount`)
   allocate only 56–128 B for the success path (656 B inside an `AssertionScope`) in Release builds, while failures
   pay for full diagnostics (1.2–2.2 KB for the measured scalar verbs); published BenchmarkDotNet numbers and a
-  weekly advisory workflow keep the larger picture honest, so rich messages never tax green tests. The table below
-  is a recorded .NET 10 baseline; it is not a .NET 11 measurement.
+  weekly advisory workflow keep the larger picture honest, so rich messages never tax green tests. The tables below
+  are a .NET 11 measurement recorded on 2026-11-19 (commit `d9ad638`); the full environment is noted in the section.
 - **Extensible** — custom formatters, global configuration, assembly-level engine initializers,
   custom equivalency steps/plans/rules, and marker discovery for extension assemblies.
 - **Architecture as assertions** — reflection-level layer rules (`NotDependOn`, `OnlyDependOn`,
@@ -213,7 +230,7 @@ Expand any group to see its verbs; every backticked identifier is verified again
 <details>
 <summary><strong>object</strong> · Should()</summary>
 
-- Identity and shape: `Be`, `NotBe`, `BeSameAs`, `BeOfType`, `BeAssignableTo`, `Match`, `BeOneOf`
+- Identity and shape: `Be`, `NotBe`, `BeSameAs`, `BeOfType`, `BeAssignableTo`, `Match`, `BeOneOf` / `NotBeOneOf`
 - Graphs: `BeEquivalentTo` / `NotBeEquivalentTo` (object graphs)
 - Aggregation and custom equality: `SatisfyAllConditions` (direct extension, aggregates failures), custom `IEqualityComparer<T>` overloads
 - Serialization round trips: `BeXmlSerializable` / `BeJsonSerializable` / `BeDataContractSerializable`
@@ -317,7 +334,7 @@ Expand any group to see its verbs; every backticked identifier is verified again
 - Rank equality (`BeRankedEquallyTo` / `NotBeRankedEquallyTo`, `BeEquivalentTo`)
 - Signs and special values: `BePositive` / `BeNegative`, `BeApproximately`, `BeNaN`
 - Types: all primitive numerics, plus Half/Int128/UInt128/BigInteger and native-sized integers where the target framework supports them
-- `BeOneOf`, `Match` (+nullable with `HaveValue` / `NotHaveValue`)
+- `BeOneOf` / `NotBeOneOf`, `Match` (+nullable with `HaveValue` / `NotHaveValue`)
 
 </details>
 
@@ -339,8 +356,8 @@ Expand any group to see its verbs; every backticked identifier is verified again
 - Components: components (+negatives), `BeSameDateAs` (date part only), `TimeOnly` plural component aliases
 - Kinds and offsets: `BeIn(DateTimeKind)`, offsets, exact instant+offset match
 - `Guid`: `Guid` from text (+nullable with `HaveValue` / `NotHaveValue`)
-- Enums: flags, defined checks (`BeDefined` / `NotBeDefined`, `BeOneOf`, `HaveValue` / `NotHaveValue`, `Match`, cross-type `HaveSameNameAs` / `ValueAs` + negatives)
-- Sugar: `BeOneOf`, fluent date/time sugar
+- Enums: flags, defined checks (`BeDefined` / `NotBeDefined`, `BeOneOf` / `NotBeOneOf`, `HaveValue` / `NotHaveValue`, `Match`, cross-type `HaveSameNameAs` / `ValueAs` + negatives)
+- Sugar: `BeOneOf` / `NotBeOneOf`, fluent date/time sugar
 
 </details>
 
@@ -348,7 +365,7 @@ Expand any group to see its verbs; every backticked identifier is verified again
 <summary><strong>Actions</strong> · Should() / FluentActions</summary>
 
 - Entry: `FluentActions`, or `Should()` on the delegate
-- Exceptions: `Throw`, `ThrowExactly`, `ThrowWithinAsync`, `NotThrow`, `NotThrowAfter`, `WithMessage` / `WithoutMessage`, `WithInnerException` / `WithInnerExceptionExactly`, `Where`, `WithParameterName`, `Which`
+- Exceptions: `Throw`, `ThrowExactly`, `ThrowWithinAsync`, `NotThrow`, `NotThrowAfter`, `WithMessage` / `WithoutMessage`, `WithInnerException` / `WithInnerExceptionExactly`, `WhichInnerException` / `WhichInnerExceptionExactly`, `Where`, `WithParameterName`, `Which`
 - Timing: `SucceedWithin`, delegate timing (`CompleteWithinAsync` / `NotCompleteWithinAsync`, `Which` result for `Func<Task<T>>`), `EventuallySatisfy` (+`PollingBackoff`)
 - Allocations and concurrency: `AllocateAtMost`, `AllocateLessThan` (+async), `BeThreadSafeAsync` on sync, async, and `Func<T>` actions (simultaneous copies, aggregated failures, deadlock detection)
 - Cancellation: `HonorCancellationAsync` / `CompleteDespiteCancellationAsync` on token-aware delegates
@@ -395,7 +412,7 @@ Expand any group to see its verbs; every backticked identifier is verified again
 
 - Status: `HaveStatusCode`, `BeSuccessful`, `BeRedirect` / `NotBeRedirect`, `BeClientError`, `BeServerError`, `BeNoContent`
 - Headers and metadata: `HaveHeader` (response + content), `HaveContentType`, `HaveContentLength`, `HaveVersion`, `HaveReasonPhrase`, `HaveETag`, `HaveRetryAfter`, `HaveLocation`, `HaveCookie`
-- Async body: `HaveStringContentAsync` (exact/predicate), `HaveJsonContentAsync`, `BeProblemDetailsAsync` — all token-aware and read the body once
+- Async body: `HaveStringContentAsync` (exact/predicate), `HaveJsonContentAsync` / `HaveJsonContentAsync<T>` (typed, options-aware), `BeProblemDetailsAsync` — all token-aware and read the body once
 
 </details>
 
@@ -436,7 +453,7 @@ Expand any group to see its verbs; every backticked identifier is verified again
 
 - Entry: `TestEnvironment`
 - Isolated directories, files, trees, locks, inaccessible simulation, and root-contained relative paths
-- FileInfo / DirectoryInfo assertions: `Exist` / `NotExist`, names and paths, length bounds, empty checks, attributes, UTC timestamps, parent relationships, contents, and top-level counts
+- FileInfo / DirectoryInfo assertions: `Exist` / `NotExist`, names and paths, length bounds, empty checks, attributes, UTC timestamps, parent relationships, contents (`HaveContent` / `NotHaveContent`, `ContainText` / `NotContainText`, `HaveSameContentAs` / `NotHaveSameContentAs`), top-level presence/absence (`ContainFile` / `NotContainFile`, `ContainDirectory` / `NotContainDirectory`), and top-level counts
 
 </details>
 
@@ -565,7 +582,7 @@ Text and JSON values can be pinned against committed baselines:
 order.Should().MatchSnapshot(); // order.verified.txt next to the test source
 ```
 
-The snapshot name defaults to the subject expression (sanitized) and lives in `__snapshots__` beside the calling file unless a directory is passed. A missing baseline writes a `.received` file and fails with the received content inline — rename it to `.verified` to accept; a mismatch overwrites `.received` and shows a unified diff; a match deletes a stale `.received`. Nothing is ever auto-accepted; for bulk re-baselining, set `JENINNET_SNAPSHOT_UPDATE=1` for a single run to promote `.received` to `.verified` (opt-in only, exact value, reviewed in `git diff`). Opt-in naming (`UseMethodName`, `UseTypeName`, `UseTextForParameters`, `UseFileName`, `UseDirectory`), stable `UniqueFor*` suffixes, line-ending/whitespace tolerance, JSON `SortProperties`/`IndentSize`, and per-call `AutoVerify`/`DiffTool`/`DisableDiff` cover larger suites. JSON serializes indented with LF endings on every machine; text compares byte-exact unless tolerance is enabled, so commit `*.verified.*` with `eol=lf` and no final newline (rules are included in `.gitattributes`/`.editorconfig`). Volatile content can be masked with explicit scrubbers (`MatchSnapshot("id", dir, o => o.Scrub(s => s.Replace("42", "<n>")))`) or the `ScrubMachineName`/`ScrubUserName`/`ScrubGuid` shortcuts; JSON properties can be dropped structurally with `IgnoreJsonProperty`/`IgnoreMembersNamed`; and `UseProjectRelativeDirectory` anchors default snapshots to the nearest project file. See [chapter 12](docs/en/12-snapshots.md) / [الفصل ١٢](docs/ar/12-snapshots.md).
+The snapshot name defaults to the subject expression (sanitized) and lives in `__snapshots__` beside the calling file unless a directory is passed. A missing baseline writes a `.received` file and fails with the received content inline — rename it to `.verified` to accept; a mismatch overwrites `.received` and shows a unified diff; a match deletes a stale `.received`. Nothing is ever auto-accepted; for bulk re-baselining, set `JENINNET_SNAPSHOT_UPDATE=1` for a single run to promote `.received` to `.verified` (opt-in only, exact value, reviewed in `git diff`). Opt-in naming (`UseMethodName`, `UseTypeName`, `UseTextForParameters`, `UseFileName`, `UseDirectory`), stable `UniqueFor*` suffixes, line-ending/whitespace tolerance, JSON `SortProperties`/`IndentSize`, and per-call `AutoVerify`/`DiffTool`/`DisableDiff` cover larger suites. JSON serializes indented with LF endings on every machine; text compares byte-exact unless tolerance is enabled, so commit `*.verified.*` with `eol=lf` and no final newline (rules are included in `.gitattributes`/`.editorconfig`). Volatile content can be masked with explicit scrubbers (`MatchSnapshot("id", dir, o => o.Scrub(s => s.Replace("42", "<n>")))`), the `ScrubMachineName`/`ScrubUserName`/`ScrubGuid` shortcuts, or the ordered `ScrubEnvironmentVariable`/`ScrubPathPrefix`/`ScrubRegex` shortcuts (fixed timeout, no-op when nothing matches); JSON properties can be dropped structurally with `IgnoreJsonProperty`/`IgnoreMembersNamed`; and `UseProjectRelativeDirectory` anchors default snapshots to the nearest project file. See [chapter 12](docs/en/12-snapshots.md) / [الفصل ١٢](docs/ar/12-snapshots.md).
 
 ## Playground
 
@@ -597,17 +614,6 @@ Consumer template (`consumers/`) as its running example.
 
 Production code references only the .NET base class library (plus `System.Text.Json` / `System.Xml.XDocument` on `netstandard2.0`). The package carries no test-framework dependency, so it can be used from MSTest, xUnit, NUnit, or any other test runner.
 
-## Migrating from another assertion library
-
-The optional analyzer rewrites MSTest, xUnit, and NUnit calls mechanically. Other libraries use the manual maps in the migration playbook ([English](docs/en/10-migration.md) / [العربية](docs/ar/10-migration.md)):
-
-| From | Start with | Review before committing |
-|---|---|---|
-| [Shouldly](docs/en/10-migration.md#5-coming-from-shouldly) | `ShouldBe`/`ShouldThrow`/… → `Should().Be`/`Throw`/… | `ShouldMatch` is regex (use `MatchRegex`); approved-file tools need `MatchSnapshot` semantics. |
-| [NFluent](docs/en/10-migration.md#6-coming-from-nfluent) | `Check.That(x).*` → `x.Should().*` | Ordered versus unordered collection verbs; `.Which` exists only on verbs that return it. |
-| [AwesomeAssertions](docs/en/10-migration.md#7-coming-from-awesomeassertions-or-fluentassertions) | FA 7-style API → `Should()` | AA 9 renamed namespaces/assembly; there is no class-level `[CustomAssertions]`. |
-| [FluentAssertions 7](docs/en/10-migration.md#7-coming-from-awesomeassertions-or-fluentassertions) | FA 7-style API → `Should()` | FA 8+ uses a different license; verify it before copying any code. |
-
 ## NativeAOT and trimming
 
 The reflection-free surface — values, strings, collections, dictionaries, numerics, time, actions/async, HTTP, IO, scopes, culture, formatters, validators, and CI reports — is trimming/NativeAOT-safe. The repository ships a smoke-test sample:
@@ -625,28 +631,18 @@ Green tests should stay cheap, so the success path formats no failure message. `
 
 | Scenario | Mean | Allocated |
 |---|---:|---:|
-| `Be` (int) success / failure | 4.3 ns / 2.8 μs | 32 B / 664 B |
-| `Be` (string) success / failure | 5.0 ns / 3.2 μs | 32 B / 1,160 B |
-| `BeTrue` success / failure | 4.0 ns / 2.5 μs | 32 B / 592 B |
-| `HaveCount` success | 24.4 ns | 104 B |
-| `AssertionScope` success / 10 failures | 116–120 ns / 3.4 μs | 488 B / 5,496 B |
-| `BeEquivalentTo` small graph / 500 objects | 1.9 μs / 1.1 ms | 3.66 KB / 2.25 MB |
-| `MatchSnapshot` + scrubber (file IO) | 330 μs | 14.9 KB |
+| `Be` (int) success / failure | 7.4 ns / 3.2 μs | 32 B / 688 B |
+| `Be` (string) success / failure | 8.7 ns / 3.8 μs | 32 B / 1,136 B |
+| `BeTrue` success / failure | 7.8 ns / 3.0 μs | 32 B / 568 B |
+| `Contain` (string) success | 16.8 ns | 32 B |
+| `Contain` (collection) success | 16.1 ns | 32 B |
+| `HaveCount` success | 27.3 ns | 104 B |
+| `Throw` success | 2.3 μs | 384 B |
+| `AssertionScope` success / 10 failures | 117–127 ns / 3.5 μs | 504 B / 5,512 B |
+| `BeEquivalentTo` small graph / 500 objects | 2.7 μs / 1.5 ms | 3.61 KB / 2.14 MB |
+| `MatchSnapshot` + scrubber (file IO) | 356 μs | 15.36 KB |
 
-The same run compares the hot success path with the free peer libraries (mean / allocated):
-
-| Scenario | Jeninnet | AwesomeAssertions 9.6 | Shouldly 4.3 | NFluent 3.1 |
-|---|---:|---:|---:|---:|
-| `Be` (int) | **4.3 ns / 32 B** | 139.7 ns / 808 B | 60.5 ns / 304 B | 155.1 ns / 800 B |
-| `Be` (string) | **5.0 ns / 32 B** | 154.0 ns / 888 B | 719.0 ns / 992 B | 947.5 ns / 1,856 B |
-| `BeTrue` | 4.0 ns / 32 B | 121.0 ns / 664 B | **0.9 ns / 0 B** | 89.9 ns / 568 B |
-| `Contain` (string) | **14.7 ns / 32 B** | 114.3 ns / 624 B | 31.2 ns / 96 B | 359.5 ns / 1,112 B |
-| `HaveCount` | **24.4 ns / 104 B** | 186.9 ns / 1,048 B | 61.8 ns / 304 B | 262.4 ns / 896 B |
-| `AssertionScope` | **116 ns / 488 B** | 360 ns / 1,480 B | 125 ns / 496 B¹ | 471 ns / 1,880 B² |
-
-¹ Shouldly uses `ShouldSatisfyAllConditions`; ² NFluent has no aggregating scope and is measured as two fail-fast checks. The full failure table, environment, and caveats are in [chapter 9](docs/en/09-engine-room.md#97-performance-and-release-verification). Hot-verb, scope, and peer rows are from the 2026-11-15 run; equivalency and snapshot rows are from the earlier engine run.
-
-Baseline measurement (not a .NET 11 result): Windows 11, Intel Core i7-8850H (2.60 GHz, 6 physical/12 logical cores), .NET SDK 10.0.404, .NET 10.0.15, X64 RyuJIT, BenchmarkDotNet 0.15.8, 3 warmup + 5 iterations. Treat them as order-of-magnitude. The library itself supports `net11.0`; rerun the command below on the .NET 11 SDK for current numbers.
+Measured on 2026-11-19 at commit `d9ad638`: Windows 11 (10.0.26300.9974), Intel Core i7-8850H (2.60 GHz, 6 physical/12 logical cores), 31.34 GB RAM, .NET SDK 11.0.100, .NET 11.0.0 (11.0.26.53018), X64 RyuJIT x86-64-v3, Concurrent Workstation GC, BenchmarkDotNet 0.16.0-preview.2, 3 warmup + 5 iterations, 44 benchmarks. Treat them as order-of-magnitude, not a cross-machine verdict. BenchmarkDotNet 0.16.0-preview.2 is the first release that recognizes the `net11.0` moniker (0.15.8 throws during validation); it is benchmark-only tooling and not a library dependency.
 
 ```powershell
 dotnet run --project benchmarks/Jeninnet.Assertions.Benchmarks/Jeninnet.Assertions.Benchmarks.csproj -c Release -- --filter '*' --exporters github
@@ -679,7 +675,7 @@ Each adapter keeps the core framework-agnostic: reference only the package for t
 
 ## Roslyn Analyzer (optional)
 
-The optional `Jeninnet.Assertions.Analyzer` package suggests fluent assertions over convertible MSTest, xUnit, NUnit, Shouldly, and NFluent calls, with code fixes (targets `netstandard2.0`, loads in every Roslyn host). Rule IDs use the `JNA` prefix (Jeninnet Assertions):
+The optional `Jeninnet.Assertions.Analyzer` package suggests fluent assertions over convertible assertion calls from the supported test frameworks and other simple, provable assertion shapes, with code fixes (targets `netstandard2.0`, loads in every Roslyn host). Rule IDs use the `JNA` prefix (Jeninnet Assertions):
 
 | ID | Severity | Converts |
 |---|---|---|
@@ -690,10 +686,9 @@ The optional `Jeninnet.Assertions.Analyzer` package suggests fluent assertions o
 | `JNA1005` | Info | Exception assertions in statement position (`Throws`, `ThrowsAsync`, `ThrowsException`) → `Throw` / `ThrowExactly` and async variants |
 | `JNA1006` | Info | Type assertions in statement position (`IsInstanceOfType`, `IsType`, `IsAssignableFrom`) → `BeOfType` / `BeAssignableTo` |
 | `JNA1007` | Info | `Assert.True/False(task.IsCompleted)` → `BeCompleted` / `NotBeCompleted` |
-| `JNA2001` | Info | Simple Shouldly verbs (`ShouldBe`, `ShouldNotBe`, `ShouldBeNull`, `ShouldBeTrue`, `ShouldContain`, `ShouldBeEmpty`, `ShouldThrow`/`ShouldNotThrow`) → `Be` / `NotBe` / `BeNull` / `BeTrue` / `Contain` / `BeEmpty` / `Throw` / `NotThrow` |
-| `JNA2002` | Info | Simple NFluent chains (`Check.That(x).IsEqualTo`, `IsTrue`, `Contains`, `HasSize`, `Check.ThatCode(code).Throws<T>`, …) → `Be` / `BeTrue` / `Contain` / `HaveCount` / `Throw` |
+| `JNA2001`–`JNA2003` | Info | Simple statement-position assertion calls from other fluent/extension vocabularies (equality, null/boolean, containment, emptiness, count, and throws) → the matching Jeninnet verbs; a conflicting assertion `using` is replaced with `using Jeninnet.Assertions;` |
 
-Suggestions appear only when the generated code is guaranteed to compile (verified by speculative binding); `message:` becomes `because:`. Peer conversions stay statement-only and skip tolerance, comparer, culture, custom-message, chained-result, approval-snapshot, and `dynamic` shapes. Info severity never breaks `TreatWarningsAsErrors` builds. Requires the core package alongside (pulled automatically). See the [migration playbook](docs/en/10-migration.md) ([العربية](docs/ar/10-migration.md)) for the full before/after cheat sheet and what is deliberately left manual.
+Suggestions appear only when the generated code is guaranteed to compile (verified by speculative binding); `message:`/trailing string reasons become `because:`. These conversions stay statement-only and skip tolerance, comparer, culture, custom-message, chained-result, approval-snapshot, and `dynamic` shapes. Info severity never breaks `TreatWarningsAsErrors` builds. Requires the core package alongside (pulled automatically). See the [migration playbook](docs/en/10-migration.md) ([العربية](docs/ar/10-migration.md)) for the before/after cheat sheet and what is deliberately left manual.
 
 ## Repository Layout
 

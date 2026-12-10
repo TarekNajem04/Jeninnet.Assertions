@@ -70,6 +70,25 @@ public class ObjectAssertions<T>(T? value, string? expression = null) : Assertio
         return new(this);
     }
 
+    /// <summary>Asserts that the value does not equal any of the <paramref name="expected"/> candidates using the default equality comparer.</summary>
+    /// <param name="expected">The candidate values, none of which may equal the subject.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<ObjectAssertions<T>> NotBeOneOf(IEnumerable<T> expected, string? because = null, params object?[] becauseArgs) {
+        if(expected is null) {
+            throw new ArgumentNullException(nameof(expected));
+        }
+
+        if(expected.Contains(_value!)) {
+            Fail(Strings.Format(StringKeys.OBJECT_NOT_BE_ONE_OF, Expression, string.Join(", ", expected.Select(Format)), Format(_value)), because, becauseArgs);
+        }
+
+        return new(this);
+    }
+
     /// <summary>Asserts that the object graph is structurally equivalent to <paramref name="expectation"/>.</summary>
     /// <typeparam name="TExpectation">The compile-time type of the expectation.</typeparam>
     /// <param name="expectation">The expected object graph.</param>

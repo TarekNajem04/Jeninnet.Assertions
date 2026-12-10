@@ -164,4 +164,36 @@ public class XmlParityTests {
         Assert.Contains("/root/child/@id", ex.Message);
         Assert.Contains("expected '1', found '2'", ex.Message);
     }
+
+    [TestMethod]
+    public void XmlElement_FailurePathsAndConfiguredEquivalency() {
+        var document = new XmlDocument();
+        document.LoadXml("""<root id="1"><child>one</child><child>two</child></root>""");
+        var root = document.DocumentElement!;
+
+        var missingAttribute = Assert.ThrowsExactly<AssertionFailedException>(() => root.Should().HaveAttributeWithValue("missing", "1"));
+        Assert.AreEqual("Expected root to have attribute 'missing', but it was not found.", missingAttribute.Message);
+
+        var attributePresent = Assert.ThrowsExactly<AssertionFailedException>(() => root.Should().NotHaveAttribute("id"));
+        Assert.AreEqual("Expected root not to have attribute 'id', but it was found.", attributePresent.Message);
+
+        var occurrence = Assert.ThrowsExactly<AssertionFailedException>(() => root.Should().HaveElement("child", Exactly.Once()));
+        Assert.AreEqual("Expected root to have element 'child' exactly once, but found 2.", occurrence.Message);
+
+        var wrongText = Assert.ThrowsExactly<AssertionFailedException>(() => root.Should().HaveInnerText("wrong"));
+        Assert.AreEqual("Expected root to have inner text 'wrong', but found 'onetwo'.", wrongText.Message);
+
+        XmlElement? missing = null;
+        missing.Should().BeNull();
+        var beNull = Assert.ThrowsExactly<AssertionFailedException>(() => root.Should().BeNull());
+        Assert.AreEqual("Expected root to be null, but it was not null.", beNull.Message);
+
+        root.Should().NotBeNull();
+        var notBeNull = Assert.ThrowsExactly<AssertionFailedException>(() => missing.Should().NotBeNull());
+        Assert.AreEqual("Expected missing not to be null, but found null.", notBeNull.Message);
+
+        var sameDocument = new XmlDocument();
+        sameDocument.LoadXml("""<root id="1"><child>one</child><child>two</child></root>""");
+        root.Should().BeEquivalentTo(sameDocument.DocumentElement, options => options.IgnoringAttributeOrder());
+    }
 }

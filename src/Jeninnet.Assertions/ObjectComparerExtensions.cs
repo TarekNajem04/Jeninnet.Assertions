@@ -109,6 +109,39 @@ public static class ObjectComparerExtensions {
         return new(assertions);
     }
 
+    /// <summary>Asserts that the value does not equal any of the <paramref name="expected"/> candidates using <paramref name="comparer"/>.</summary>
+    /// <typeparam name="TValue">The reference type under assertion.</typeparam>
+    /// <param name="assertions">The object assertions to continue from.</param>
+    /// <param name="expected">The candidate values, none of which may equal the subject.</param>
+    /// <param name="comparer">The comparer (a <see langword="null"/> value selects the default equality).</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="assertions"/> or <paramref name="expected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public static AndConstraint<ObjectAssertions<object>> NotBeOneOf<TValue>(
+        this ObjectAssertions<object> assertions,
+        TValue?[] expected,
+        IEqualityComparer<TValue>? comparer,
+        string? because = null,
+        params object?[] becauseArgs) where TValue : class {
+        if(assertions is null) {
+            throw new ArgumentNullException(nameof(assertions));
+        }
+
+        if(expected is null) {
+            throw new ArgumentNullException(nameof(expected));
+        }
+
+        var equality = comparer ?? EqualityComparer<TValue>.Default;
+        var subject = assertions.Subject;
+        if(expected.Any(candidate => ComparerEquals(equality, subject as TValue, candidate))) {
+            AssertionScope.Fail(AssertionScope.AppendBecause(Strings.Format(StringKeys.OBJECT_NOT_BE_ONE_OF, assertions.Expression, string.Join(", ", expected.Select(Format)), Format(subject)), because, becauseArgs));
+        }
+
+        return new(assertions);
+    }
+
     /// <summary>Compares two maybe-null values with <paramref name="equality"/> (comparers accept null operands by contract).</summary>
     /// <typeparam name="TValue">The reference type under comparison.</typeparam>
     /// <param name="equality">The comparer to use.</param>

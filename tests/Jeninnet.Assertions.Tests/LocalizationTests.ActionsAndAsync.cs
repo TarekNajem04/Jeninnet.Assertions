@@ -118,11 +118,11 @@ public partial class LocalizationTests {
         using var _ = new ArabicScope();
 
         Action action = static () => throw new InvalidOperationException("boom");
-        var ex = await ThrowsAsync<AssertionFailedException>(() => action.Should().BeThreadSafeAsync(copies: 2));
+        var ex = await ThrowsAsync<AssertionFailedException>(() => action.Should().BeThreadSafeAsync(copies: 2, timeout: TimeSpan.FromSeconds(60)));
         ex.Message.Should().Be("المتوقع من action أن يكون آمناً للتزامن، لكن فشلت 2 من 2 نسخ:\n1. InvalidOperationException: boom (النسخ: 1, 2).");
 
         Func<Task> asyncAction = static () => Task.FromException(new InvalidOperationException("boom"));
-        var asyncEx = await ThrowsAsync<AssertionFailedException>(() => asyncAction.Should().BeThreadSafeAsync(copies: 2));
+        var asyncEx = await ThrowsAsync<AssertionFailedException>(() => asyncAction.Should().BeThreadSafeAsync(copies: 2, timeout: TimeSpan.FromSeconds(60)));
         asyncEx.Message.Should().Be("المتوقع من asyncAction أن يكون آمناً للتزامن، لكن فشلت 2 من 2 نسخ:\n1. InvalidOperationException: boom (النسخ: 1, 2).");
     }
 

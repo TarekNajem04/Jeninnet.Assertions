@@ -16,6 +16,7 @@ internal static partial class StringKeys {
     internal const string COMPARABLE_BE_BETWEEN = "COMPARABLE_BE_BETWEEN";
     internal const string COMPARABLE_NOT_BE_BETWEEN = "COMPARABLE_NOT_BE_BETWEEN";
     internal const string COMPARABLE_BE_ONE_OF = "COMPARABLE_BE_ONE_OF";
+    internal const string COMPARABLE_NOT_BE_ONE_OF = "COMPARABLE_NOT_BE_ONE_OF";
     internal const string COMPARABLE_MATCH = "COMPARABLE_MATCH";
     internal const string COMPARABLE_BE_RANKED_EQUALLY = "COMPARABLE_BE_RANKED_EQUALLY";
     internal const string COMPARABLE_NOT_BE_RANKED_EQUALLY = "COMPARABLE_NOT_BE_RANKED_EQUALLY";
@@ -23,6 +24,7 @@ internal static partial class StringKeys {
     internal const string OBJECT_BE = "OBJECT_BE";
     internal const string OBJECT_NOT_BE = "OBJECT_NOT_BE";
     internal const string OBJECT_BE_ONE_OF = "OBJECT_BE_ONE_OF";
+    internal const string OBJECT_NOT_BE_ONE_OF = "OBJECT_NOT_BE_ONE_OF";
     internal const string OBJECT_BE_XML_SERIALIZABLE = "OBJECT_BE_XML_SERIALIZABLE";
     internal const string OBJECT_BE_JSON_SERIALIZABLE = "OBJECT_BE_JSON_SERIALIZABLE";
     internal const string OBJECT_BE_DATA_CONTRACT_SERIALIZABLE = "OBJECT_BE_DATA_CONTRACT_SERIALIZABLE";
@@ -46,6 +48,7 @@ internal static partial class StringKeys {
     internal const string ENUM_BE_DEFINED = "ENUM_BE_DEFINED";
     internal const string ENUM_NOT_BE_DEFINED = "ENUM_NOT_BE_DEFINED";
     internal const string ENUM_BE_ONE_OF = "ENUM_BE_ONE_OF";
+    internal const string ENUM_NOT_BE_ONE_OF = "ENUM_NOT_BE_ONE_OF";
     internal const string ENUM_HAVE_VALUE = "ENUM_HAVE_VALUE";
     internal const string ENUM_NOT_HAVE_VALUE = "ENUM_NOT_HAVE_VALUE";
     internal const string ENUM_HAVE_SAME_NAME = "ENUM_HAVE_SAME_NAME";

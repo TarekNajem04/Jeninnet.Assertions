@@ -95,6 +95,41 @@ public partial class HttpResponseMessageAssertions {
         }
     }
 
+    /// <summary>Asserts that the response body is valid JSON that can be deserialized to <typeparamref name="T"/> and exposes the value.</summary>
+    /// <remarks>The body is read once with <paramref name="cancellationToken"/>; it cannot be re-read afterwards. Deserialization uses <see cref="JsonSerializer"/>.</remarks>
+    /// <typeparam name="T">The target type to deserialize.</typeparam>
+    /// <param name="options">Optional serializer options; when <see langword="null"/>, default options are used.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="cancellationToken">The token passed to <see cref="HttpContent.ReadAsStringAsync(CancellationToken)"/>.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>A <see cref="WhichConstraint{T}"/> wrapping the deserialized value.</returns>
+    /// <exception cref="AssertionFailedException">The response or content is <see langword="null"/>, the body is not valid JSON, or deserialization fails.</exception>
+    [RequiresUnreferencedCode(TrimmingMessages.SERIALIZATION)]
+    [RequiresDynamicCode(TrimmingMessages.DYNAMIC_SERIALIZATION)]
+    public async Task<WhichConstraint<T?>> HaveJsonContentAsync<T>(
+        JsonSerializerOptions? options = null,
+        string? because = null,
+        CancellationToken cancellationToken = default,
+        params object?[] becauseArgs) {
+        var actual = await ReadContentAsync(StringKeys.HTTP_JSON_CONTENT_NULL, because, becauseArgs, cancellationToken).ConfigureAwait(false);
+        if(actual is null) {
+            return new WhichConstraint<T?>(default);
+        }
+
+        try {
+            return new WhichConstraint<T?>(JsonSerializer.Deserialize<T>(actual, options));
+        }
+        catch(JsonException) {
+            Fail(Strings.Format(StringKeys.HTTP_JSON_CONTENT_DESERIALIZE, Expression, typeof(T).Name, Preview(actual)), because, becauseArgs);
+            return new WhichConstraint<T?>(default);
+        }
+        catch(NotSupportedException) {
+            // Non-deserializable shapes/types surface as NotSupportedException from System.Text.Json.
+            Fail(Strings.Format(StringKeys.HTTP_JSON_CONTENT_DESERIALIZE, Expression, typeof(T).Name, Preview(actual)), because, becauseArgs);
+            return new WhichConstraint<T?>(default);
+        }
+    }
+
     /// <summary>Asserts that the response is a ProblemDetails document (RFC 7807/9457).</summary>
     /// <remarks>
     /// Accepts <c>application/problem+json</c> and <c>application/json</c>; the body must be a JSON object.

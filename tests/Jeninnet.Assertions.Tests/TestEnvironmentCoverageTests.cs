@@ -238,4 +238,58 @@ public class TestEnvironmentCoverageTests {
             }
         }
     }
+
+    [TestMethod]
+    public void Abs_NullPart_ThrowsWithParameterName() {
+        using var env = new TestEnvironment();
+
+        var ex = Assert.ThrowsExactly<ArgumentNullException>(() => env.Abs("ok", null!));
+
+        Assert.AreEqual("relative", ex.ParamName);
+    }
+
+    [TestMethod]
+    public void CreateFile_AndCreateLockedFile_AcceptNullContents() {
+        using var env = new TestEnvironment();
+
+        var path = env.CreateFile("null.txt", null!);
+        Assert.AreEqual("", File.ReadAllText(path));
+
+        using var stream = env.CreateLockedFile("null-locked.txt", null!);
+        Assert.AreEqual(0L, stream.Length);
+        Assert.IsTrue(stream.CanRead);
+    }
+
+    [TestMethod]
+    public void ResolveInsideRoot_GuardMessages_AreStable() {
+        using var env = new TestEnvironment();
+
+        var absolute = Assert.ThrowsExactly<ArgumentException>(
+            () => env.CreateFile(Path.Combine(env.Root, "x.txt")));
+        Assert.Contains("Path must be relative to the test environment root.", absolute.Message);
+
+        var escape = Assert.ThrowsExactly<ArgumentException>(() => env.CreateFile("../escape.txt"));
+        Assert.Contains("Path must stay inside the test environment root.", escape.Message);
+    }
+
+    [TestMethod]
+    public void SetInaccessibleDirectory_CreatesMissingDirectory() {
+        using var env = new TestEnvironment();
+
+        env.SetInaccessibleDirectory("fresh");
+
+        Assert.IsNotNull(env.Abs("fresh"));
+    }
+
+    [TestMethod]
+    public void SetInaccessibleDirectory_FallsBackWhenDeleteIsBlocked() {
+        using var env = new TestEnvironment();
+        var directory = env.CreateDirectory("locked-dir");
+        using var stream = env.CreateLockedFile("locked-dir/locked.txt", "x");
+
+        env.SetInaccessibleDirectory("locked-dir");
+
+        Assert.IsTrue(Directory.Exists(directory));
+        Assert.IsTrue(stream.CanRead);
+    }
 }

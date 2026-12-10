@@ -1,4 +1,4 @@
-# Chapter 5 — Actions and Async: Exceptions, Waiting, and Budgets
+﻿# Chapter 5 — Actions and Async: Exceptions, Waiting, and Budgets
 
 The quickest wrong fix in tests is `Thread.Sleep(2000)`. We reach for it when a result doesn't appear immediately—like a balance updating after a few hundred milliseconds or an event firing asynchronously. The problem is that sleeping **guesses at time**, not **waits for a condition**. Tests become slower for no reason, failures become less diagnostic, and the failure message tells you nothing about what actually happened while you were "waiting".
 
@@ -27,9 +27,14 @@ act.Should().Throw<ArgumentException>()
     .WithInnerException<FormatException>()
     .WithInnerExceptionExactly(typeof(FormatException))
     .Where(static ex => ex.ParamName == "qty");
+
+// Chain into the inner exception when you need to assert its details:
+action.Should().Throw<InvalidOperationException>()
+    .WhichInnerException<FormatException>()
+    .WithMessage("*format*");
 ```
 
-`WithMessage()` supports `*` wildcards, letting you assert the essence of the message without over-specifying exact wording. This keeps tests resilient while still catching regressions. `WithoutMessage()` asserts the opposite: the message must not match. `WithInnerException<T>()` accepts derived types, while `WithInnerExceptionExactly<T>()` requires the exact runtime type. The caught exception is also available as `.Which` for continued assertions.
+`WithMessage()` supports `*` wildcards, letting you assert the essence of the message without over-specifying exact wording. This keeps tests resilient while still catching regressions. `WithoutMessage()` asserts the opposite: the message must not match. `WithInnerException<T>()` accepts derived types, while `WithInnerExceptionExactly<T>()` requires the exact runtime type. Use `WhichInnerException<T>()` / `WhichInnerExceptionExactly<T>()` to continue asserting on the inner exception itself. The caught exception is also available as `.Which` for continued assertions.
 
 Single-statement tests can use `FluentActions`, including deferred iterators:
 

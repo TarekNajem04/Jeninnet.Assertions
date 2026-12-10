@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to this project will be documented in this file.
 
@@ -6,6 +6,42 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- `NotBeOneOf` parity for assertion types that expose `BeOneOf` (string/object/enum, comparable and numeric values, and date/time families), including the comparer-based object overload.
+- File content assertions for `FileInfo`: `HaveContent` / `NotHaveContent` (ordinal, UTF-8) and `ContainText` / `NotContainText` (ordinal, UTF-8), with clear missing-file/read-failure messages.
+- File content comparison assertions for `FileInfo`: `HaveSameContentAs` / `NotHaveSameContentAs` compare file bytes with clear missing-file/read-failure messages.
+- Typed HTTP JSON assertion: `HaveJsonContentAsync<T>` deserializes the response body with optional `JsonSerializerOptions`, returning the value and reporting clear failures for invalid/unexpected JSON.
+- Directory negative assertions: `NotContainFile` and `NotContainDirectory` for top-level entries, with clear failure messages.
+- Exception chaining: `WhichInnerException<TInner>()` and `WhichInnerExceptionExactly<TInner>()` return assertions for the inner exception (non-breaking addition alongside existing checks).
+
+- Analyzer migration reach: `JNA2003` rewrites simple statement-position assertion verbs
+  (`Be`/`NotBe`, `BeTrue`/`BeFalse`, `BeNull`/`NotBeNull`, `Contain`/`NotContain`,
+  `BeEmpty`/`NotBeEmpty`, `HaveCount`, `Throw<T>`/`ThrowExactly<T>`) with the same speculative
+  binding, trailing-`because` carrying, and Fix All machinery. The code fix replaces a conflicting
+  assertion `using` with `using Jeninnet.Assertions;` so competing `Should()` extensions never remain.
+  Tolerance, comparer, culture, custom-message, chained-result, approval-snapshot, and
+  `dynamic` shapes remain manual.
+- Snapshot noise controls: `SnapshotOptions.ScrubEnvironmentVariable` (default `<env:NAME>`),
+  `ScrubPathPrefix` (default `<path>`, either separator style), and `ScrubRegex` (one-second timeout).
+  They run after explicit scrubbers and the machine/user/GUID shortcuts, in registration order;
+  undefined variables and unmatched prefixes or patterns are no-ops.
+
+### Changed
+
+- Refreshed the BenchmarkDotNet tables in the README and chapter 9 to a .NET 11 measurement
+  (2026-11-19, commit `d9ad638`). The benchmark project now uses BenchmarkDotNet 0.16.0-preview.2 —
+  benchmark-only tooling and the first release that recognizes `net11.0` — with an awaited `RunAsync`
+  entry point. No library dependency or allocation threshold changed.
+- Verification now compares the conditional public API surface of every built TFM against a
+  committed manifest, so APIs guarded by `#if` cannot disappear or leak across targets unnoticed.
+  The API-reference gate likewise derives its expected types from the committed public API baseline.
+
+### Fixed
+
+- The package ships its pseudo-locale satellite as `qps-ploc` (the casing expected by current
+  .NET 11 SDKs), so consumers no longer see NETSDK1187.
 
 ## [1.2.0.0] - 2026-11-15
 
@@ -37,10 +73,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Analyzer peer migration: `JNA2001` and `JNA2002` rewrite simple Shouldly and NFluent assertions
-  (equality, null/boolean, containment, emptiness, NFluent `HasSize`, and statement-position throws)
-  with the same speculative binding and Fix All machinery. Tolerance, comparer, culture,
-  custom-message, chained-result, approval-snapshot, and `dynamic` shapes remain manual.
+- Analyzer migration reach: `JNA2001` and `JNA2002` rewrite simple statement-position assertion
+  calls (equality, null/boolean, containment, emptiness, count, and throws) with the same speculative
+  binding and Fix All machinery. Tolerance, comparer, culture, custom-message, chained-result,
+  approval-snapshot, and `dynamic` shapes remain manual.
 - Snapshot workflow depth: `ScrubMachineName`/`ScrubUserName`/`ScrubGuid` convenience scrubbers
   (applied after explicit scrubbers), structural JSON projection via `IgnoreJsonProperty`/
   `IgnoreMembersNamed`, and `UseProjectRelativeDirectory` with nearest-project lookup, caller-relative
@@ -49,11 +85,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `NotBeDependedOnBy`, and `ArchitectureLayer`/`FollowLayers` with longest-prefix assignment,
   same-layer allowance, optional framework checks via `ArchitectureLayer.FrameworkLayerName`, and
   offender lists capped at ten. Localized in en/ar/es/de/qps-ploc.
-- Peer performance benchmarks: `benchmarks/Jeninnet.Assertions.Benchmarks` now measures
-  AwesomeAssertions 9.6.0, Shouldly 4.3.0, and NFluent 3.1.0 on identical hot verbs and scope
-  scenarios, with published mean/allocation tables for success and failure and explicit notes where
-  scope semantics differ. Package references stay in the benchmark project; no core dependency or
-  public API changed.
+- Benchmark measurements: `benchmarks/Jeninnet.Assertions.Benchmarks` records hot verbs and scope
+  scenarios with mean/allocation tables for success and failure. Package references stay in the
+  benchmark project; no core dependency or public API changed.
 - String parsing assertions: `BeParsableInto<T>` (+`Which`) and `NotBeParsableInto<T>` for types implementing
   `IParsable<T>` (net8.0+), with an `IFormatProvider` overload; the provider-less overload parses with the
   invariant culture. A `null` subject fails positive assertions and passes negative ones, and parser
@@ -78,10 +112,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ParameterInfo` assertions (name, exact type, optional/required, explicit default values,
   `out`/`ref`/`in`/`params`, position, attributes (+`Which`), null handling), both localized and covered by
   tests; the `ParameterInfo` entry point carries `RequiresUnreferencedCode`.
-- Migration guides for Shouldly, NFluent, and AwesomeAssertions/FluentAssertions in the migration
-  playbook (English + Arabic), including the exact license differences (Shouldly BSD-3-Clause,
-  NFluent/AA Apache-2.0, FA 7.x Apache-2.0 vs FA 8+ Xceed Community/commercial), a table of shapes
-  that are never a one-to-one rewrite, and links from the README and analyzer README.
+- Migration playbook (English + Arabic) for classic framework asserts and simple fluent assertion
+  shapes, including a table of patterns that are never a one-to-one rewrite and links from the README
+  and analyzer README.
 - Performance and release hardening: a BenchmarkDotNet project covering hot success/failure verbs,
   `AssertionScope` aggregation, equivalency on small and 500-object graphs, and snapshot verification;
   expanded allocation invariants (`AssertionScope`, equivalency, `ExecutionTime`); a package-verification

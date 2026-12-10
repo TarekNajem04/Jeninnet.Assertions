@@ -1,4 +1,4 @@
-<div dir="rtl">
+﻿<div dir="rtl">
 
 # الفصل ٨ — العالم الخارجي: التدفقات وXML وJSON وHTTP والأحداث وملفات الإدخال/الإخراج
 
@@ -237,6 +237,8 @@ response.Should().HaveETag("v1").And.HaveLocation("/orders/42");
 ```csharp
 var body = await response.Should().HaveStringContentAsync("{\"id\":1}");
 var json = await response.Should().HaveJsonContentAsync();
+var order = await response.Should().HaveJsonContentAsync<OrderDto>();
+order.Which!.Id.Should().Be(42);
 await response.Should().BeProblemDetailsAsync(title: "Bad request", status: 400, detail: "Missing id");
 ```
 
@@ -361,13 +363,20 @@ file.Should().Exist()
 
 var inbox = new DirectoryInfo(env.Abs("inbox"));
 inbox.Should().ContainFile("order.json")
+    .And.NotContainFile("tmp.txt")
     .And.HaveFileCount(1)
     .And.BeParentOf(file);
+
+file.Should().HaveContent("{"id":1}")
+    .And.ContainText(""id"");
+
+var other = new FileInfo(env.CreateFile("inbox/order-copy.json", "{"id":1}"));
+file.Should().HaveSameContentAs(other);
 ```
 
 </div>
 
-محتوى المجلد وعدّاده على المستوى الأعلى افتراضيًا. وتُقارن الأوقات بتوقيت UTC وتتطلب هامش تسامح صريحًا لأن دقة نظام الملفات تتفاوت؛ تُحوَّل القيم المحلية وتُعامل القيم غير المحددة كـUTC. و<code dir="ltr">ReadOnly</code> و<code dir="ltr">Hidden</code> سمتان في Windows: قد يستنتج وقت التشغيل <code dir="ltr">ReadOnly</code> من صلاحيات Unix، بينما لا يُستنتج <code dir="ltr">Hidden</code> من نقطة البداية في الاسم. والعناصر المفقودة تفشل برسالة وجود واضحة بدل <code dir="ltr">FileNotFoundException</code>.
+محتوى المجلد وعدّاده على المستوى الأعلى افتراضيًا. تقارن <code dir="ltr">HaveContent</code>/<code dir="ltr">NotHaveContent</code> الملف كاملًا كنص UTF-8 (Ordinal)، وتفحص <code dir="ltr">ContainText</code>/<code dir="ltr">NotContainText</code> جزءًا نصيًا. وتُقارن الأوقات بتوقيت UTC وتتطلب هامش تسامح صريحًا لأن دقة نظام الملفات تتفاوت؛ تُحوَّل القيم المحلية وتُعامل القيم غير المحددة كـUTC. و<code dir="ltr">ReadOnly</code> و<code dir="ltr">Hidden</code> سمتان في Windows: قد يستنتج وقت التشغيل <code dir="ltr">ReadOnly</code> من صلاحيات Unix، بينما لا يُستنتج <code dir="ltr">Hidden</code> من نقطة البداية في الاسم. والعناصر المفقودة تفشل برسالة وجود واضحة بدل <code dir="ltr">FileNotFoundException</code>.
 
 ### محاكاة حالات الفشل
 

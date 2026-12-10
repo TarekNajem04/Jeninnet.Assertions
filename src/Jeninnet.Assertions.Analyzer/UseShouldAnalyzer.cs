@@ -47,6 +47,10 @@ public sealed class UseShouldAnalyzer : DiagnosticAnalyzer {
     /// <remarks>The <c>JNA2xxx</c> range is reserved for peer assertion libraries.</remarks>
     public const string NFLUENT_ID = "JNA2002";
 
+    /// <summary>Diagnostic ID for AwesomeAssertions conversions (<c>value.Should().Be(...)</c>, …).</summary>
+    /// <remarks>The <c>JNA2xxx</c> range is reserved for peer assertion libraries.</remarks>
+    public const string AWESOME_ASSERTIONS_ID = "JNA2003";
+
     private static readonly DiagnosticDescriptor _areEqualRule = new(
         ARE_EQUAL_ID,
         "Use Should().Be() instead of classic equality assertions",
@@ -128,9 +132,18 @@ public sealed class UseShouldAnalyzer : DiagnosticAnalyzer {
         isEnabledByDefault: true,
         description: "Fluent Should() assertions produce richer failure messages than NFluent assertions.");
 
+    private static readonly DiagnosticDescriptor _awesomeAssertionsRule = new(
+        AWESOME_ASSERTIONS_ID,
+        "Use Jeninnet Should() instead of AwesomeAssertions assertions",
+        "Use 'Jeninnet.Assertions.Should().{0}' instead of 'AwesomeAssertions.Should().{1}'",
+        "Testing",
+        DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: "Jeninnet Should() assertions match the AwesomeAssertions verbs with richer failure messages.");
+
     /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        [_areEqualRule, _isConditionRule, _stringRule, _collectionRule, _exceptionRule, _typeRule, _taskRule, _shouldlyRule, _nfluentRule];
+        [_areEqualRule, _isConditionRule, _stringRule, _collectionRule, _exceptionRule, _typeRule, _taskRule, _shouldlyRule, _nfluentRule, _awesomeAssertionsRule];
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context) {
@@ -186,6 +199,7 @@ public sealed class UseShouldAnalyzer : DiagnosticAnalyzer {
             TASK_STATE_ID => _taskRule,
             SHOULDLY_ID => _shouldlyRule,
             NFLUENT_ID => _nfluentRule,
+            AWESOME_ASSERTIONS_ID => _awesomeAssertionsRule,
             IS_CONDITION_ID => _isConditionRule,
             _ => _areEqualRule,
         };

@@ -82,6 +82,31 @@ public class ExceptionAdvancedTests {
     }
 
     [TestMethod]
+    public void WhichInnerException_AllowsChaining() {
+        Action action = () => throw new InvalidOperationException("outer", new InvalidOperationException("inner msg"));
+
+        action.Should().Throw<InvalidOperationException>()
+            .WhichInnerException<InvalidOperationException>()
+            .WithMessage("*inner*");
+
+        var inner = action.Should().Throw<InvalidOperationException>().WhichInnerExceptionExactly<InvalidOperationException>();
+        inner.Which.Message.Should().Be("inner msg");
+    }
+
+    [TestMethod]
+    public void WhichInnerException_FailsWhenMissingOrWrongType() {
+        Action wrong = () => throw new InvalidOperationException("outer", new FormatException("inner"));
+        var mismatch = Assert.ThrowsExactly<AssertionFailedException>(() =>
+            wrong.Should().Throw<InvalidOperationException>().WhichInnerException<ArgumentException>());
+        Assert.Contains("ArgumentException", mismatch.Message);
+
+        Action missing = () => throw new InvalidOperationException("outer");
+        var none = Assert.ThrowsExactly<AssertionFailedException>(() =>
+            missing.Should().Throw<InvalidOperationException>().WhichInnerExceptionExactly<ArgumentException>());
+        Assert.Contains("<null>", none.Message);
+    }
+
+    [TestMethod]
     public void Where_PassAndFail() {
         Action action = () => throw new InvalidOperationException("boom happened");
         action.Should().Throw<InvalidOperationException>().Where(static ex => ex.Message.Contains("boom"));

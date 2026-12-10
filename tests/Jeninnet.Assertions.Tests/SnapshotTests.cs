@@ -405,6 +405,152 @@ public class SnapshotTests {
     }
 
     [TestMethod]
+    public void SnapshotOptions_ValidateNoiseControlArguments() {
+        var options = new SnapshotOptions();
+
+        Assert.ThrowsExactly<ArgumentNullException>(() => options.ScrubEnvironmentVariable(null!));
+        Assert.ThrowsExactly<ArgumentException>(() => options.ScrubEnvironmentVariable("  "));
+        Assert.ThrowsExactly<ArgumentNullException>(() => options.ScrubPathPrefix(null!));
+        Assert.ThrowsExactly<ArgumentException>(() => options.ScrubPathPrefix("  "));
+        Assert.ThrowsExactly<ArgumentException>(() => options.ScrubPathPrefix("/"));
+        Assert.ThrowsExactly<ArgumentNullException>(() => options.ScrubRegex(null!, "x"));
+        Assert.ThrowsExactly<ArgumentNullException>(() => options.ScrubRegex("x", null!));
+        Assert.ThrowsExactly<ArgumentException>(() => options.ScrubRegex("  ", "x"));
+        Assert.ThrowsExactly<ArgumentException>(() => options.ScrubRegex("x", string.Empty));
+        Assert.ThrowsExactly<ArgumentException>(() => options.ScrubRegex("[", "x"));
+    }
+
+    [TestMethod, DoNotParallelize]
+    public void MatchSnapshot_ScrubEnvironmentVariable_MasksDefinedValueAndRestoresIt() {
+        const string name = "JENINNET_SNAPSHOT_TEST_TOKEN";
+        const string value = "token-abc";
+        var previous = Environment.GetEnvironmentVariable(name);
+        Environment.SetEnvironmentVariable(name, value);
+        try {
+            using var environment = new TestEnvironment();
+            var directory = environment.CreateDirectory("snaps");
+            var subject = $"token={value}";
+
+            subject.Should().MatchSnapshot("default", directory,
+                static options => options.ScrubEnvironmentVariable(name).AutoVerify());
+            Assert.AreEqual("token=<env:JENINNET_SNAPSHOT_TEST_TOKEN>",
+                File.ReadAllText(Path.Combine(directory, "default.verified.txt")));
+
+            subject.Should().MatchSnapshot("custom", directory,
+                static options => options.ScrubEnvironmentVariable(name, "<secret>").AutoVerify());
+            Assert.AreEqual("token=<secret>", File.ReadAllText(Path.Combine(directory, "custom.verified.txt")));
+        }
+        finally {
+            Environment.SetEnvironmentVariable(name, previous);
+        }
+    }
+
+    [TestMethod, DoNotParallelize]
+    public void MatchSnapshot_ScrubEnvironmentVariable_UndefinedOrEmpty_IsNoOp() {
+        const string name = "JENINNET_SNAPSHOT_TEST_MISSING";
+        var previous = Environment.GetEnvironmentVariable(name);
+        Environment.SetEnvironmentVariable(name, null);
+        try {
+            using var environment = new TestEnvironment();
+            var directory = environment.CreateDirectory("snaps");
+            const string subject = "value=stable";
+
+            subject.Should().MatchSnapshot("undefined", directory,
+                static options => options.ScrubEnvironmentVariable(name).AutoVerify());
+            Assert.AreEqual("value=stable", File.ReadAllText(Path.Combine(directory, "undefined.verified.txt")));
+
+            Environment.SetEnvironmentVariable(name, string.Empty);
+            subject.Should().MatchSnapshot("empty", directory,
+                static options => options.ScrubEnvironmentVariable(name).AutoVerify());
+            Assert.AreEqual("value=stable", File.ReadAllText(Path.Combine(directory, "empty.verified.txt")));
+        }
+        finally {
+            Environment.SetEnvironmentVariable(name, previous);
+        }
+    }
+
+    [TestMethod]
+    public void MatchSnapshot_ScrubPathPrefix_MatchesBothSeparatorStyles() {
+        using var environment = new TestEnvironment();
+        var directory = environment.CreateDirectory("snaps");
+        const string subject = "windows=C:\\build\\out;unix=C:/build/out";
+
+        subject.Should().MatchSnapshot("path", directory,
+            static options => options.ScrubPathPrefix("C:\\build").AutoVerify());
+
+        Assert.AreEqual("windows=<path>\\out;unix=<path>/out",
+            File.ReadAllText(Path.Combine(directory, "path.verified.txt")));
+    }
+
+    [TestMethod]
+    public void MatchSnapshot_ScrubPathPrefix_MatchesUnixStylePrefix() {
+        using var environment = new TestEnvironment();
+        var directory = environment.CreateDirectory("snaps");
+        const string subject = "posix=/home/runner/work;winlike=\\home\\runner\\work";
+
+        subject.Should().MatchSnapshot("prefix", directory,
+            static options => options.ScrubPathPrefix("/home/runner", "<root>").AutoVerify());
+
+        Assert.AreEqual("posix=<root>/work;winlike=<root>\\work",
+            File.ReadAllText(Path.Combine(directory, "prefix.verified.txt")));
+    }
+
+    [TestMethod]
+    public void MatchSnapshot_ScrubRegex_ReplacesEveryMatch() {
+        using var environment = new TestEnvironment();
+        var directory = environment.CreateDirectory("snaps");
+
+        const string subject = "id=42;other=99";
+        subject.Should().MatchSnapshot("regex", directory,
+            static options => options.ScrubRegex("[0-9]+", "<n>").AutoVerify());
+
+        Assert.AreEqual("id=<n>;other=<n>", File.ReadAllText(Path.Combine(directory, "regex.verified.txt")));
+    }
+
+    [TestMethod]
+    public void MatchSnapshot_ScrubRegex_NoMatch_IsNoOp() {
+        using var environment = new TestEnvironment();
+        var directory = environment.CreateDirectory("snaps");
+
+        const string subject = "value=stable";
+        subject.Should().MatchSnapshot("nomatch", directory,
+            static options => options.ScrubRegex("missing-[0-9]+", "<n>").AutoVerify());
+
+        Assert.AreEqual("value=stable", File.ReadAllText(Path.Combine(directory, "nomatch.verified.txt")));
+    }
+
+    [TestMethod]
+    public void MatchSnapshot_OrderedScrubbers_RunAfterExplicitAndPreserveCallOrder() {
+        using var environment = new TestEnvironment();
+        var directory = environment.CreateDirectory("snaps");
+
+        const string subject = "alpha";
+        subject.Should().MatchSnapshot("chain", directory,
+            static options => options
+                .Scrub(static text => text.Replace("alpha", "beta", StringComparison.Ordinal))
+                .ScrubRegex("beta", "gamma")
+                .ScrubRegex("gamma", "delta")
+                .AutoVerify());
+
+        Assert.AreEqual("delta", File.ReadAllText(Path.Combine(directory, "chain.verified.txt")));
+    }
+
+    [TestMethod]
+    public void MatchSnapshot_OrderedScrubbers_RunAfterBuiltInShortcuts() {
+        using var environment = new TestEnvironment();
+        var directory = environment.CreateDirectory("snaps");
+        var subject = $"host={Environment.MachineName}";
+
+        subject.Should().MatchSnapshot("builtin", directory,
+            static options => options
+                .ScrubMachineName()
+                .ScrubRegex("<machine>", "<host>")
+                .AutoVerify());
+
+        Assert.AreEqual("host=<host>", File.ReadAllText(Path.Combine(directory, "builtin.verified.txt")));
+    }
+
+    [TestMethod]
     public void MatchSnapshot_IgnoresJsonPropertyPaths() {
         using var environment = new TestEnvironment();
         var directory = environment.CreateDirectory("snaps");

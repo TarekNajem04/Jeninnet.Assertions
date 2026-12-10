@@ -101,4 +101,19 @@ public class NullableNumericTests {
         double? missing = null;
         missing.Should().NotBeApproximately(1.0, 0.1);
     }
+
+    [TestMethod]
+    public void NotBeOneOf_PassAndFail() {
+        int? value = 5;
+        value.Should().NotBeOneOf(1, 2, 3);
+        int? missing = null;
+        missing.Should().NotBeOneOf(1, 2, 3);
+
+        var ex = Assert.ThrowsExactly<AssertionFailedException>(() => value.Should().NotBeOneOf(4, 5));
+        Assert.AreEqual("Expected value to not be one of 4, 5, but found 5.", ex.Message);
+
+        int? present = 5;
+        var nullEx = Assert.ThrowsExactly<AssertionFailedException>(() => present.Should().NotBeOneOf(5));
+        Assert.AreEqual("Expected present to not be one of 5, but found 5.", nullEx.Message);
+    }
 }

@@ -260,6 +260,31 @@ public class TimeOnlyAssertions(TimeOnly value, string? expression = null) : Ass
     /// <exception cref="AssertionFailedException">The value matches none of the candidates.</exception>
     public AndConstraint<TimeOnlyAssertions> BeOneOf(params TimeOnly[] expected) => BeOneOf(expected, null, []);
 
+    /// <summary>Asserts that the value does not equal any of the <paramref name="expected"/> values.</summary>
+    /// <param name="expected">The candidate values, none of which may equal the subject.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<TimeOnlyAssertions> NotBeOneOf(TimeOnly[] expected, string? because = null, params object?[] becauseArgs) {
+        if(expected is null) {
+            throw new ArgumentNullException(nameof(expected));
+        }
+
+        if(expected.Contains(_value)) {
+            Fail(Strings.Format(StringKeys.DATE_NOT_BE_ONE_OF, Expression, string.Join(", ", expected.Select(Format)), Format(_value)), because, becauseArgs);
+        }
+
+        return new(this);
+    }
+
+    /// <summary>Asserts that the value does not equal any of the <paramref name="expected"/> values.</summary>
+    /// <param name="expected">The candidate values, none of which may equal the subject.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<TimeOnlyAssertions> NotBeOneOf(params TimeOnly[] expected) => NotBeOneOf(expected, null, []);
+
     /// <summary>Asserts that the value is not on or after <paramref name="unexpected"/>.</summary>
     /// <param name="unexpected">The value the subject must strictly precede.</param>
     /// <param name="because">The reason for the assertion, appended to the failure message.</param>

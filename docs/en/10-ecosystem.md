@@ -2,7 +2,7 @@
 
 The library alone isn't enough. Teams need practical answers to three questions: How do we integrate with our test framework's reporting? How do we convert thousands of legacy assertion calls? Where does a new developer start?
 
-This chapter covers the surrounding pieces: deliberate framework adapters, a Roslyn analyzer that only suggests safe conversions, a copyable `Consumer` template, and a nearly-mechanical migration map from other assertion libraries.
+This chapter covers the surrounding pieces: deliberate framework adapters, a Roslyn analyzer that only suggests safe conversions, a copyable `Consumer` template, and a playbook for mechanical, reviewable rewrites.
 
 The common thread is **explicit boundaries, no hidden magic**.
 
@@ -99,28 +99,17 @@ The repository contains `consumers/Jeninnet.Assertions.Consumer`, a canonical ex
 
 The decisive detail is what the projects reference: the **published NuGet package**, not the source code in the solution. That is what a consumer actually experiences — versions, multi-targeting, package restore — and it keeps the template honest about the packaging story. When you start your own suite, copy the structure rather than the snippets: a folder per concern, assertions named for the capability they check, and one-time configuration lifted to an `AssertionEngineInitializer` instead of repeated per fixture. If you want the same behaviors written for several runners at once, `samples/Jeninnet.Assertions.FrameworkZoo` runs one shared suite on xUnit, NUnit, MSTest, Fixie, Expecto, and TUnit.
 
-## 10.4 Migrating from other assertion libraries
+## 10.4 Fluent vocabulary and deliberate choices
 
-The syntax deliberately stays close to the established fluent assertion vocabulary so migration is nearly mechanical via search/replace and the analyzer.
+The `Should()` surface follows a familiar fluent vocabulary — `Be`, `NotBe`, `BeEquivalentTo`, `Throw<T>`, `AssertionScope`, `SatisfyAllConditions`, and `MatchSnapshot` — so tests read as intent rather than setup.
 
-| Other library | Jeninnet.Assertions |
-|---|---|
-| `x.Should().Be(y)` | `x.Should().Be(y)` |
-| `x.Should().NotBe(y)` | `x.Should().NotBe(y)` |
-| `x.Should().BeEquivalentTo(y, o => o.Excluding(...))` | `x.Should().BeEquivalentTo(y, o => o.Excluding(...))` — prefer `static` lambdas for options |
-| `act.Should().Throw<T>()` | `act.Should().Throw<T>()` |
-| `act.Should().Throw<T>().WithMessage(...)` | `act.Should().Throw<T>().WithMessage(...)` |
-| `using (new AssertionScope()) { ... }` | `using (new AssertionScope()) { ... }` |
-| `x.Should().SatisfyAllConditions(a,b,c)` | `x.SatisfyAllConditions(a,b,c)` — direct extension on the value |
-| `x.Should().BeApproved()` / ApprovalTests snapshots | `x.Should().MatchSnapshot()` — explicit `.received` → review → `.verified` workflow |
-
-**Key differences to internalize.** The library prefers deliberate breaks over silent decay: there are no `[Obsolete]` shims, so a breaking change forces a correction at the call site instead of letting deprecated forms accumulate. Cancellation carries meaning — `NotThrowAsync()` fails when a task is canceled rather than treating cancellation as quiet success. Several capabilities have no counterpart in the libraries above: allocation assertions, HTTP assertions, `TestEnvironment` for I/O, and reflection-based architecture rules. Failure messages are fully localizable through resource files rather than locked to English. And aggregation follows one rule everywhere: independent failures are collected in a scope, while dependent checks remain sequential.
+**Key choices to internalize.** The library prefers deliberate breaks over silent decay: there are no `[Obsolete]` shims, so a breaking change forces a correction at the call site instead of letting deprecated forms accumulate. Cancellation carries meaning — `NotThrowAsync()` fails when a task is canceled rather than treating cancellation as quiet success. Allocation assertions, HTTP assertions, `TestEnvironment` for I/O, and reflection-based architecture rules are first-class parts of the surface. Failure messages are fully localizable through resource files rather than locked to English. Aggregation follows one rule everywhere: independent failures are collected in a scope, while dependent checks remain sequential.
 
 ## 10.5 FAQ
 
 **Which target should I use for my tests?**
 
-The library supports `netstandard2.0;net6.0;net8.0;net10.0;net11.0`. New tests are best written for `net11.0` (like this repository's tests, which use MSTest). You can use it with any of the supported targets.
+The library supports `netstandard2.0;net6.0;net8.0;net10.0;net11.0`. New tests are best written for `net11.0` (like this repository's tests, which use MSTest). You can use it with any of the supported targets. The published API reference is generated from `net11.0` for the core library and MSTest adapter, so modern APIs such as `BeParsableInto<T>` are included; the analyzer reference stays on `netstandard2.0` for Roslyn compatibility.
 
 **Is this library meant for production code?**
 

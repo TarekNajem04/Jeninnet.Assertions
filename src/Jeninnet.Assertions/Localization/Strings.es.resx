@@ -2810,4 +2810,52 @@
   <data name="ARCH_FOLLOW_LAYERS" xml:space="preserve">
     <value>Se esperaba que los tipos seleccionados siguieran las dependencias de capas declaradas, pero se encontraron {0} infracción(es): {1}.</value>
   </data>
+  <data name="STRING_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="OBJECT_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="COMPARABLE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="ENUM_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="DATE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Se esperaba que {0} no fuera uno de {1}, pero se encontró {2}.</value>
+  </data>
+  <data name="FILE_HAVE_CONTENT" xml:space="preserve">
+    <value>Se esperaba que {0} ({1}) tuviera contenido UTF-8 {2}, pero se encontró {3}.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_CONTENT" xml:space="preserve">
+    <value>Se esperaba que {0} ({1}) no tuviera contenido UTF-8 {2}, pero lo tenía.</value>
+  </data>
+  <data name="FILE_CONTAIN_TEXT" xml:space="preserve">
+    <value>Se esperaba que {0} ({1}) contuviera el texto UTF-8 {2}, pero se encontró {3}.</value>
+  </data>
+  <data name="FILE_NOT_CONTAIN_TEXT" xml:space="preserve">
+    <value>Se esperaba que {0} ({1}) no contuviera el texto UTF-8 {2}, pero se encontró {3}.</value>
+  </data>
+  <data name="FILE_READ_CONTENT" xml:space="preserve">
+    <value>Se esperaba que {0} leyera el archivo '{1}' como texto UTF-8, pero ocurrió {2}.</value>
+  </data>
+  <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
+    <value>Se esperaba que {0} tuviera contenido JSON deserializable a {1}, pero la deserialización falló. Contenido: {2}</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_FILE" xml:space="preserve">
+    <value>Se esperaba que {0} no contuviera el archivo '{1}' en '{2}', pero lo contiene.</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
+    <value>Se esperaba que {0} no contuviera el directorio '{1}' en '{2}', pero lo contiene.</value>
+  </data>
+  <data name="FILE_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Se esperaba que {0} ({1}) tuviera el mismo contenido que '{2}', pero eran diferentes.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Se esperaba que {0} ({1}) no tuviera el mismo contenido que '{2}', pero lo tenían.</value>
+  </data>
 </root>

@@ -9,8 +9,10 @@ namespace Jeninnet.Assertions.Snapshots;
 /// <summary>Configures snapshot matching (explicit, opt-in naming, normalization, and review behavior).</summary>
 /// <remarks>
 /// Every option is opt-in. Scrubbers run before comparison and before writing <c>.received</c>, so committed
-/// <c>.verified</c> files hold scrubbed content. Naming options compose in this order: type, method, base name,
-/// parameter text, then unique suffixes. Nothing is transformed or auto-accepted by default.
+/// <c>.verified</c> files hold scrubbed content. Explicit scrubbers run first, then the built-in machine/user/GUID
+/// shortcuts, then the ordered environment/path/regex shortcuts in registration order. Naming options compose in
+/// this order: type, method, base name, parameter text, then unique suffixes. Nothing is transformed or
+/// auto-accepted by default.
 /// </remarks>
 public sealed class SnapshotOptions {
     private static readonly Regex _guidPattern = new(
@@ -19,6 +21,7 @@ public sealed class SnapshotOptions {
         TimeSpan.FromSeconds(1));
 
     private readonly List<Func<string, string>> _scrubbers = [];
+    private readonly List<Func<string, string>> _orderedScrubbers = [];
     private readonly List<(Type Type, Func<string, string> Scrubber)> _typeScrubbers = [];
     private readonly List<(string Member, Func<string, string> Scrubber)> _memberScrubbers = [];
     private readonly List<string[]> _ignoredJsonPaths = [];
@@ -67,6 +70,104 @@ public sealed class SnapshotOptions {
     /// <returns>This instance for chaining.</returns>
     public SnapshotOptions ScrubGuid(bool enabled = true) {
         ScrubGuidEnabled = enabled;
+        return this;
+    }
+
+    /// <summary>Masks the current value of an environment variable with <c>&lt;env:NAME&gt;</c>.</summary>
+    /// <remarks>
+    /// The value is read when the snapshot is scrubbed, not when this option is configured. An undefined or
+    /// empty variable leaves the text unchanged. An ordered shortcut runs after explicit scrubbers and after
+    /// the built-in machine/user/GUID shortcuts, in registration order relative to other ordered shortcuts.
+    /// </remarks>
+    /// <param name="name">The environment variable name (must not be <see langword="null"/> or blank).</param>
+    /// <param name="replacement">The replacement text, or <see langword="null"/> for <c>&lt;env:NAME&gt;</c>.</param>
+    /// <returns>This instance for chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is blank.</exception>
+    public SnapshotOptions ScrubEnvironmentVariable(string name, string? replacement = null) {
+        if(name is null) {
+            throw new ArgumentNullException(nameof(name));
+        }
+
+        var trimmed = name.Trim();
+        if(trimmed.Length == 0) {
+            throw new ArgumentException("Environment variable name must not be blank.", nameof(name));
+        }
+
+        var token = replacement ?? $"<env:{trimmed}>";
+        _orderedScrubbers.Add(text => {
+            var value = Environment.GetEnvironmentVariable(trimmed);
+            return string.IsNullOrEmpty(value) ? text : text.Replace(value, token);
+        });
+        return this;
+    }
+
+    /// <summary>Masks a path prefix with <c>&lt;path&gt;</c> regardless of separator style.</summary>
+    /// <remarks>
+    /// The prefix is normalized to forward slashes before the matcher is built, so a Windows-style prefix
+    /// matches both <c>C:\build\out</c> and <c>C:/build/out</c>, and a Unix-style prefix matches both separator
+    /// forms. Trailing separators in the prefix are ignored; the separator after the prefix in the text is kept.
+    /// An ordered shortcut runs after explicit scrubbers and the built-in machine/user/GUID shortcuts.
+    /// </remarks>
+    /// <param name="prefix">The path prefix (must not be <see langword="null"/> or blank).</param>
+    /// <param name="replacement">The replacement text, or <see langword="null"/> for <c>&lt;path&gt;</c>.</param>
+    /// <returns>This instance for chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="prefix"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="prefix"/> is blank.</exception>
+    public SnapshotOptions ScrubPathPrefix(string prefix, string? replacement = null) {
+        if(prefix is null) {
+            throw new ArgumentNullException(nameof(prefix));
+        }
+
+        var normalized = prefix.Trim().Replace('\\', '/').TrimEnd('/');
+        if(normalized.Length == 0) {
+            throw new ArgumentException("Path prefix must not be blank.", nameof(prefix));
+        }
+
+        var pattern = Regex.Escape(normalized).Replace("/", @"[/\\]");
+        var regex = new Regex(pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        var token = replacement ?? "<path>";
+        _orderedScrubbers.Add(text => regex.Replace(text, token));
+        return this;
+    }
+
+    /// <summary>Replaces every match of a regular expression with <paramref name="replacement"/>.</summary>
+    /// <remarks>
+    /// The pattern is compiled with a one-second timeout so a pathological pattern cannot stall a test run.
+    /// An invalid pattern fails when this option is configured, before any snapshot is written. An ordered
+    /// shortcut runs after explicit scrubbers and the built-in machine/user/GUID shortcuts.
+    /// </remarks>
+    /// <param name="pattern">The regular expression pattern (must not be <see langword="null"/> or blank).</param>
+    /// <param name="replacement">The replacement text (must not be <see langword="null"/> or empty).</param>
+    /// <returns>This instance for chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="pattern"/> or <paramref name="replacement"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="pattern"/> is blank or invalid, or <paramref name="replacement"/> is empty.</exception>
+    public SnapshotOptions ScrubRegex(string pattern, string replacement) {
+        if(pattern is null) {
+            throw new ArgumentNullException(nameof(pattern));
+        }
+
+        if(replacement is null) {
+            throw new ArgumentNullException(nameof(replacement));
+        }
+
+        if(pattern.Trim().Length == 0) {
+            throw new ArgumentException("The regular expression pattern must not be blank.", nameof(pattern));
+        }
+
+        if(replacement.Length == 0) {
+            throw new ArgumentException("The replacement must not be empty.", nameof(replacement));
+        }
+
+        Regex regex;
+        try {
+            regex = new Regex(pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        }
+        catch(ArgumentException ex) {
+            throw new ArgumentException("The regular expression pattern is invalid: " + ex.Message, nameof(pattern), ex);
+        }
+
+        _orderedScrubbers.Add(text => regex.Replace(text, replacement));
         return this;
     }
 
@@ -321,6 +422,9 @@ public sealed class SnapshotOptions {
 
     /// <summary>Gets the registered global transformations in registration order.</summary>
     internal IReadOnlyList<Func<string, string>> Scrubbers => _scrubbers;
+
+    /// <summary>Gets the ordered convenience scrubbers applied after the explicit ones.</summary>
+    internal IReadOnlyList<Func<string, string>> OrderedScrubbers => _orderedScrubbers;
 
     /// <summary>Gets whether the machine-name convenience scrubber is enabled.</summary>
     internal bool ScrubMachineNameEnabled { get; private set; }

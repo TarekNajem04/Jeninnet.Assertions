@@ -42,6 +42,7 @@ internal static partial class StringKeys {
     internal const string NULLABLE_NUMERIC_BE_BETWEEN = "NULLABLE_NUMERIC_BE_BETWEEN";
     internal const string NULLABLE_NUMERIC_NOT_BE_BETWEEN = "NULLABLE_NUMERIC_NOT_BE_BETWEEN";
     internal const string NULLABLE_NUMERIC_BE_ONE_OF = "NULLABLE_NUMERIC_BE_ONE_OF";
+    internal const string NULLABLE_NUMERIC_NOT_BE_ONE_OF = "NULLABLE_NUMERIC_NOT_BE_ONE_OF";
     internal const string NULLABLE_NUMERIC_MATCH = "NULLABLE_NUMERIC_MATCH";
     internal const string NULLABLE_NUMERIC_BE_NULL = "NULLABLE_NUMERIC_BE_NULL";
     internal const string NULLABLE_NUMERIC_NOT_BE_NULL = "NULLABLE_NUMERIC_NOT_BE_NULL";

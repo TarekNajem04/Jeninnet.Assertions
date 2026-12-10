@@ -20,6 +20,7 @@ public sealed class UseShouldCodeFixProvider : CodeFixProvider {
         UseShouldAnalyzer.TASK_STATE_ID,
         UseShouldAnalyzer.SHOULDLY_ID,
         UseShouldAnalyzer.NFLUENT_ID,
+        UseShouldAnalyzer.AWESOME_ASSERTIONS_ID,
     ];
 
     /// <inheritdoc />
@@ -97,7 +98,38 @@ public sealed class UseShouldCodeFixProvider : CodeFixProvider {
         var replaced = root.ReplaceNode(
             replacedNode,
             converted.WithLeadingTrivia(replacedNode.GetLeadingTrivia()).WithTrailingTrivia(replacedNode.GetTrailingTrivia()));
-        return Task.FromResult(document.WithSyntaxRoot(EnsureUsing(replaced, "Jeninnet.Assertions")));
+        return Task.FromResult(document.WithSyntaxRoot(AdjustUsings(replaced, replacement.DiagnosticId)));
+    }
+
+    /// <summary>Imports Jeninnet.Assertions, replacing an AwesomeAssertions import when that peer was converted.</summary>
+    /// <remarks>Renaming the peer import in place keeps it from competing with the Jeninnet <c>Should()</c>
+    /// extension, which would make the generated call ambiguous.</remarks>
+    /// <param name="root">The rewritten syntax root.</param>
+    /// <param name="diagnosticId">The rule that justified the replacement.</param>
+    /// <returns>The root with the required using directive.</returns>
+    private static SyntaxNode AdjustUsings(SyntaxNode root, string diagnosticId) {
+        if(diagnosticId != UseShouldAnalyzer.AWESOME_ASSERTIONS_ID || root is not CompilationUnitSyntax compilationUnit) {
+            return EnsureUsing(root, "Jeninnet.Assertions");
+        }
+
+        var peerUsing = compilationUnit.Usings.FirstOrDefault(directive => directive.Name?.ToString() == PeerAssertionMapping.AWESOME_ASSERTIONS_NAMESPACE);
+        if(peerUsing is null) {
+            return EnsureUsing(root, "Jeninnet.Assertions");
+        }
+
+        var jeninnetUsing = compilationUnit.Usings.FirstOrDefault(directive => directive.Name?.ToString() == "Jeninnet.Assertions");
+        if(jeninnetUsing is not null) {
+            var retained = compilationUnit.Usings
+                .Where(directive => directive != peerUsing)
+                .Select(directive => directive == jeninnetUsing
+                    ? directive.WithTrailingTrivia(peerUsing.GetTrailingTrivia().AddRange(directive.GetTrailingTrivia()))
+                    : directive);
+            return compilationUnit.WithUsings(SyntaxFactory.List(retained));
+        }
+
+        var renamed = peerUsing.WithName(SyntaxFactory.ParseName("Jeninnet.Assertions"));
+        var usings = compilationUnit.Usings.Select(directive => directive == peerUsing ? renamed : directive);
+        return compilationUnit.WithUsings(SyntaxFactory.List(usings));
     }
 
     /// <summary>Builds the <c>Should()</c> receiver, wrapping a bare lambda in an explicit delegate creation.</summary>

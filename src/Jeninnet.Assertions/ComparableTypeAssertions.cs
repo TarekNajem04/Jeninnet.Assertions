@@ -214,6 +214,31 @@ public class ComparableTypeAssertions<T>(T value, string? expression = null) whe
     /// <exception cref="AssertionFailedException">The value equals none of the candidates.</exception>
     public AndConstraint<ComparableTypeAssertions<T>> BeOneOf(params T[] expected) => BeOneOf(expected, null, []);
 
+    /// <summary>Asserts that the value does not equal any of the <paramref name="expected"/> values.</summary>
+    /// <param name="expected">The candidate values, none of which may equal the subject.</param>
+    /// <param name="because">The reason for the assertion, appended to the failure message.</param>
+    /// <param name="becauseArgs">Optional arguments used to format <paramref name="because"/>.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="expected"/> is <see langword="null"/>.</exception>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<ComparableTypeAssertions<T>> NotBeOneOf(T[] expected, string? because = null, params object?[] becauseArgs) {
+        if(expected is null) {
+            throw new ArgumentNullException(nameof(expected));
+        }
+
+        if(expected.Contains(Subject)) {
+            AssertionScope.Fail(AssertionScope.AppendBecause(Strings.Format(StringKeys.COMPARABLE_NOT_BE_ONE_OF, SubjectExpression, string.Join(", ", expected.Select(Format)), Format(Subject)), because, becauseArgs), SubjectExpression);
+        }
+
+        return new(this);
+    }
+
+    /// <summary>Asserts that the value does not equal any of the <paramref name="expected"/> values.</summary>
+    /// <param name="expected">The candidate values, none of which may equal the subject.</param>
+    /// <returns>An <see cref="AndConstraint{TParent}"/> for chaining further assertions.</returns>
+    /// <exception cref="AssertionFailedException">The value equals one of the candidates.</exception>
+    public AndConstraint<ComparableTypeAssertions<T>> NotBeOneOf(params T[] expected) => NotBeOneOf(expected, null, []);
+
     /// <summary>Asserts that the value satisfies <paramref name="predicate"/>.</summary>
     /// <param name="predicate">The condition the value must satisfy. Exceptions thrown by the predicate propagate.</param>
     /// <param name="because">The reason for the assertion, appended to the failure message.</param>

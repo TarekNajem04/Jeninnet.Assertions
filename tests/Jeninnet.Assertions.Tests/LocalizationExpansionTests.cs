@@ -21,6 +21,21 @@ public class LocalizationExpansionTests {
     }
 
     [TestMethod]
+    public void PseudoLocale_CanonicalCultureName_ReadsSatelliteResource() {
+        // CultureInfo canonicalizes the pseudo-locale name to "qps-Ploc", but the satellite
+        // resource folder must use the lowercase "qps-ploc" casing expected by .NET 11 SDKs
+        // to avoid NETSDK1187.
+        var culture = new CultureInfo("qps-ploc");
+        Assert.AreEqual("qps-Ploc", culture.Name);
+
+        using var _ = new CultureScope(culture);
+
+        Assert.AreEqual(
+            "[!! Éẋþéçţéð {0} ţó ƀé ţŕúé, ƀúţ ƒóúñð ƒáļšé. !!]",
+            AssertionCulture.GetMessage("BOOLEAN_BE_TRUE"));
+    }
+
+    [TestMethod]
     public void PseudoLocale_RevealsHardcodedText() {
         using var _ = new CultureScope("qps-ploc");
         using var scope = new AssertionScope();
@@ -101,6 +116,8 @@ public class LocalizationExpansionTests {
         private readonly CultureInfo _previous = AssertionCulture.Current;
 
         internal CultureScope(string culture) => AssertionCulture.Current = new CultureInfo(culture);
+
+        internal CultureScope(CultureInfo culture) => AssertionCulture.Current = culture;
 
         public void Dispose() => AssertionCulture.Current = _previous;
     }

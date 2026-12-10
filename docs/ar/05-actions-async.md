@@ -1,4 +1,4 @@
-<div dir="rtl">
+﻿<div dir="rtl">
 
 # الفصل ٥ — الأفعال وغير المتزامن: الاستثناءات والانتظار والميزانيات
 
@@ -35,6 +35,11 @@ act.Should().Throw<ArgumentException>()
     .WithInnerException<FormatException>()
     .WithInnerExceptionExactly(typeof(FormatException))
     .Where(static ex => ex.ParamName == "qty");
+
+// السلسلة إلى الاستثناء الداخلي عندما تحتاج التحقق من تفاصيله:
+action.Should().Throw<InvalidOperationException>()
+    .WhichInnerException<FormatException>()
+    .WithMessage("*format*");
 ```
 
 </div>

@@ -2810,4 +2810,52 @@
   <data name="ARCH_FOLLOW_LAYERS" xml:space="preserve">
     <value>Expected selected types to follow the declared layer dependencies, but found {0} violation(s): {1}.</value>
   </data>
+  <data name="STRING_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="OBJECT_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="COMPARABLE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="ENUM_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="DATE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="FILE_HAVE_CONTENT" xml:space="preserve">
+    <value>Expected {0} ({1}) to have UTF-8 content {2}, but found {3}.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_CONTENT" xml:space="preserve">
+    <value>Expected {0} ({1}) not to have UTF-8 content {2}, but it did.</value>
+  </data>
+  <data name="FILE_CONTAIN_TEXT" xml:space="preserve">
+    <value>Expected {0} ({1}) to contain UTF-8 text {2}, but found {3}.</value>
+  </data>
+  <data name="FILE_NOT_CONTAIN_TEXT" xml:space="preserve">
+    <value>Expected {0} ({1}) not to contain UTF-8 text {2}, but found {3}.</value>
+  </data>
+  <data name="FILE_READ_CONTENT" xml:space="preserve">
+    <value>Expected {0} to read file '{1}' as UTF-8 text, but {2} occurred.</value>
+  </data>
+  <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
+    <value>Expected {0} to have JSON content deserializable to {1}, but deserialization failed. Content: {2}</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_FILE" xml:space="preserve">
+    <value>Expected {0} not to contain file '{1}' in '{2}', but it did.</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
+    <value>Expected {0} not to contain directory '{1}' in '{2}', but it did.</value>
+  </data>
+  <data name="FILE_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Expected {0} ({1}) to have the same content as '{2}', but they differed.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Expected {0} ({1}) not to have the same content as '{2}', but they did.</value>
+  </data>
 </root>

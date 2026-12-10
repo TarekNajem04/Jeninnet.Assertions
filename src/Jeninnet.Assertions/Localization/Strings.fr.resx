@@ -165,4 +165,52 @@
   <data name="SNAPSHOT_RECEIVED_PREVIEW" xml:space="preserve">
     <value>Contenu reçu :&#xA;{0}</value>
   </data>
+  <data name="STRING_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="OBJECT_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="COMPARABLE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="ENUM_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="DATE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Expected {0} to not be one of {1}, but found {2}.</value>
+  </data>
+  <data name="FILE_HAVE_CONTENT" xml:space="preserve">
+    <value>Expected {0} ({1}) to have UTF-8 content {2}, but found {3}.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_CONTENT" xml:space="preserve">
+    <value>Expected {0} ({1}) not to have UTF-8 content {2}, but it did.</value>
+  </data>
+  <data name="FILE_CONTAIN_TEXT" xml:space="preserve">
+    <value>Expected {0} ({1}) to contain UTF-8 text {2}, but found {3}.</value>
+  </data>
+  <data name="FILE_NOT_CONTAIN_TEXT" xml:space="preserve">
+    <value>Expected {0} ({1}) not to contain UTF-8 text {2}, but found {3}.</value>
+  </data>
+  <data name="FILE_READ_CONTENT" xml:space="preserve">
+    <value>Expected {0} to read file '{1}' as UTF-8 text, but {2} occurred.</value>
+  </data>
+  <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
+    <value>Attendu que {0} ait un contenu JSON désérialisable en {1}, mais la désérialisation a échoué. Contenu : {2}</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_FILE" xml:space="preserve">
+    <value>Attendu que {0} ne contienne pas le fichier '{1}' dans '{2}', mais il est présent.</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
+    <value>Attendu que {0} ne contienne pas le répertoire '{1}' dans '{2}', mais il est présent.</value>
+  </data>
+  <data name="FILE_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Attendu que {0} ({1}) ait le même contenu que '{2}', mais ils différaient.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Attendu que {0} ({1}) n'ait pas le même contenu que '{2}', mais c'était le cas.</value>
+  </data>
 </root>

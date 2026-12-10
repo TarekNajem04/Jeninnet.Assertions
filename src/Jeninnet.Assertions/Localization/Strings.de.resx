@@ -2811,4 +2811,52 @@
   <data name="ARCH_FOLLOW_LAYERS" xml:space="preserve">
     <value>Es wurde erwartet, dass die ausgewählten Typen den deklarierten Schichtabhängigkeiten folgen, aber es wurden {0} Verstoß/Verstöße gefunden: {1}.</value>
   </data>
+  <data name="STRING_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="OBJECT_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="COMPARABLE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="ENUM_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="DATE_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="NULLABLE_NUMERIC_NOT_BE_ONE_OF" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} keiner von {1} ist, aber {2} gefunden wurde.</value>
+  </data>
+  <data name="FILE_HAVE_CONTENT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) den UTF-8-Inhalt {2} hat, aber {3} gefunden wurde.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_CONTENT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) nicht den UTF-8-Inhalt {2} hat, aber er war vorhanden.</value>
+  </data>
+  <data name="FILE_CONTAIN_TEXT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) den UTF-8-Text {2} enthält, aber {3} gefunden wurde.</value>
+  </data>
+  <data name="FILE_NOT_CONTAIN_TEXT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) den UTF-8-Text {2} nicht enthält, aber {3} gefunden wurde.</value>
+  </data>
+  <data name="FILE_READ_CONTENT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} die Datei '{1}' als UTF-8-Text liest, aber {2} ist aufgetreten.</value>
+  </data>
+  <data name="HTTP_JSON_CONTENT_DESERIALIZE" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} JSON-Inhalt hat, der in {1} deserialisiert werden kann, aber die Deserialisierung ist fehlgeschlagen. Inhalt: {2}</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_FILE" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} die Datei '{1}' in '{2}' nicht enthält, aber sie war vorhanden.</value>
+  </data>
+  <data name="DIRECTORY_NOT_CONTAIN_DIRECTORY" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} das Verzeichnis '{1}' in '{2}' nicht enthält, aber es war vorhanden.</value>
+  </data>
+  <data name="FILE_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) denselben Inhalt wie '{2}' hat, aber sie unterschieden sich.</value>
+  </data>
+  <data name="FILE_NOT_HAVE_SAME_CONTENT" xml:space="preserve">
+    <value>Es wurde erwartet, dass {0} ({1}) nicht denselben Inhalt wie '{2}' hat, aber er war identisch.</value>
+  </data>
 </root>

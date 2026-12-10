@@ -85,8 +85,16 @@ jobs:
         shell: pwsh
         run: pwsh scripts/docs/check-framework-docs.ps1
 
+      - name: Build API reference metadata
+        shell: pwsh
+        run: pwsh scripts/docs/build-api-reference.ps1
+
       - name: Build Documentation Site
         run: docfx docs/docfx.json --warningsAsErrors
+
+      - name: Check API reference coverage
+        shell: pwsh
+        run: pwsh scripts/docs/check-api-coverage.ps1
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v5.0.0
