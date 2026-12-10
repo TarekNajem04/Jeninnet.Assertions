@@ -37,7 +37,9 @@ public class ExceptionAssertions<TException> where TException : Exception {
     /// <summary>Gets the caught exception instance for continued assertions.</summary>
     public TException Which => Exception;
 
-    private static string Format(string? value) => value is null ? "<null>" : $"'{value}'";
+    private const string NullLiteral = "<null>";
+
+    private static string Format(string? value) => value is null ? NullLiteral : $"'{value}'";
 
     /// <summary>Asserts that the exception message matches the wildcard <paramref name="pattern"/> (<c>*</c> and <c>?</c>).</summary>
     /// <param name="pattern">The wildcard pattern the message must match (case-sensitive, whole message).</param>
@@ -85,7 +87,7 @@ public class ExceptionAssertions<TException> where TException : Exception {
     /// <exception cref="AssertionFailedException">The inner exception is missing or of a different type.</exception>
     public AndConstraint<ExceptionAssertions<TException>> WithInnerException<TInner>(string? because = null, params object?[] becauseArgs) where TInner : Exception {
         if(Exception.InnerException is not TInner) {
-            var actual = Exception.InnerException?.GetType().Name ?? "<null>";
+            var actual = Exception.InnerException?.GetType().Name ?? NullLiteral;
             AssertionScope.Fail(AssertionScope.AppendBecause(Strings.Format(StringKeys.EXCEPTION_INNER_BE, typeof(TInner).Name, actual), because, becauseArgs));
         }
 
@@ -119,7 +121,7 @@ public class ExceptionAssertions<TException> where TException : Exception {
         }
 
         if(Exception.InnerException?.GetType() != expectedType) {
-            var actual = Exception.InnerException?.GetType().Name ?? "<null>";
+            var actual = Exception.InnerException?.GetType().Name ?? NullLiteral;
             AssertionScope.Fail(AssertionScope.AppendBecause(Strings.Format(StringKeys.EXCEPTION_INNER_BE_EXACTLY, expectedType.Name, actual), because, becauseArgs));
         }
 
@@ -137,7 +139,7 @@ public class ExceptionAssertions<TException> where TException : Exception {
             return new(inner);
         }
 
-        var actual = Exception.InnerException?.GetType().Name ?? "<null>";
+        var actual = Exception.InnerException?.GetType().Name ?? NullLiteral;
         AssertionScope.Fail(AssertionScope.AppendBecause(Strings.Format(StringKeys.EXCEPTION_INNER_BE, typeof(TInner).Name, actual), because, becauseArgs));
         // Soft-scope records the failure and continues; provide a placeholder so chaining compiles without throwing a second assertion.
         return new(default, throwOnNull: false);
@@ -154,7 +156,7 @@ public class ExceptionAssertions<TException> where TException : Exception {
             return new((TInner)Exception.InnerException);
         }
 
-        var actual = Exception.InnerException?.GetType().Name ?? "<null>";
+        var actual = Exception.InnerException?.GetType().Name ?? NullLiteral;
         AssertionScope.Fail(AssertionScope.AppendBecause(Strings.Format(StringKeys.EXCEPTION_INNER_BE_EXACTLY, typeof(TInner).Name, actual), because, becauseArgs));
         // Soft-scope records the failure and continues; provide a placeholder so chaining compiles without throwing a second assertion.
         return new(default, throwOnNull: false);
