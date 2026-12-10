@@ -122,8 +122,8 @@ foreach ($framework in $targetFrameworks) {
 }
 
 # -match is case-insensitive; the casing required by the pinned SDK must match exactly.
-foreach ($entry in @($entries | Where-Object { $_ -cmatch '(^|/)qps-ploc(/|$)' })) {
-    Add-Failure "Non-canonical pseudo-locale casing in package: $entry"
+foreach ($entry in @($entries | Where-Object { $_ -match '(^|/)qps-ploc(/|$)' -and $_ -cnotmatch '(^|/)qps-ploc(/|$)' })) {
+    Add-Failure "Non-canonical pseudo-locale casing (expected $pseudoLocale): $entry"
 }
 
 foreach ($required in @('README.md', 'icon.png', "$PackageId.nuspec")) {
