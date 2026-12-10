@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.3.0.0] - 2026-12-10
 
 ### Added
 
@@ -40,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The package ships its pseudo-locale satellite as `qps-ploc` (the casing expected by current
+- The package ships its pseudo-locale satellite as `qps-Ploc` (the casing expected by current
   .NET 11 SDKs), so consumers no longer see NETSDK1187.
 
 ## [1.2.0.0] - 2026-11-15
@@ -84,7 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Architecture layer direction: positive `DependOn`/`DependOnAny`, reverse `OnlyBeDependedOnBy`/
   `NotBeDependedOnBy`, and `ArchitectureLayer`/`FollowLayers` with longest-prefix assignment,
   same-layer allowance, optional framework checks via `ArchitectureLayer.FrameworkLayerName`, and
-  offender lists capped at ten. Localized in en/ar/es/de/qps-ploc.
+  offender lists capped at ten. Localized in en/ar/es/de/qps-Ploc.
 - Benchmark measurements: `benchmarks/Jeninnet.Assertions.Benchmarks` records hot verbs and scope
   scenarios with mean/allocation tables for success and failure. Package references stay in the
   benchmark project; no core dependency or public API changed.
@@ -92,7 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `IParsable<T>` (net8.0+), with an `IFormatProvider` overload; the provider-less overload parses with the
   invariant culture. A `null` subject fails positive assertions and passes negative ones, and parser
   exceptions become assertion failures with the target type and a shortened reason. Localized in
-  en/ar/es/de/qps-ploc.
+  en/ar/es/de/qps-Ploc.
 - Event monitoring depth: `RaiseOnce` (+`Which`) and `RaiseTimes` with every occurrence constraint,
   `HaveRecordedEvents` (+`Which`) / `HaveNoRecordedEvents`, deterministic `OccurredEvent.Timestamp`
   from `AssertionClock`, and `EventMonitorOptions.IncludingEvents`/`ExcludingEvents` filters applied
@@ -126,7 +126,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   use `DoesNotReturn`; the reflection-free verb surface is covered by a NativeAOT/trimmed sample that
   publishes and runs successfully. AOT-safety matrix documented in chapter 9 and the README.
 - Localization expansion: complete Spanish (`es`) and German (`de`) satellite resources, a committed
-  `qps-ploc` pseudo-locale for detecting hardcoded messages, a `scripts/docs/check-localization.ps1`
+  `qps-Ploc` pseudo-locale for detecting hardcoded messages, a `scripts/docs/check-localization.ps1`
   completeness gate (missing/extra/empty keys, with the French reference satellite explicitly
   allowlisted as partial), documented culture fallback (`es-ES` → `es` → English), and a translator
   guide in `CONTRIBUTING.md`. Invariant numeric formatting and translated `because`/scope headers are

@@ -7,7 +7,7 @@
   <ItemGroup>
     <!-- 0.16.0-preview.2 is the first line that recognizes net11.0; 0.15.8 throws on RuntimeMoniker.NotRecognized. Benchmark-only tooling, not a runtime dependency. -->
     <PackageVersion Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
-    <PackageVersion Include="Jeninnet.Assertions" Version="1.2.0.0" />
+    <PackageVersion Include="Jeninnet.Assertions" Version="1.3.0.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="MSTest" Version="4.5.3" />

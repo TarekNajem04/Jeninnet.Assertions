@@ -15,7 +15,7 @@ A fluent, framework-agnostic assertion library for .NET, providing expressive va
 
 This repository contains the **standalone** `Jeninnet.Assertions` package. It has been separated from the `Jeninnet.Localization` repository so it can build, test, and publish independently.
 
-Current release: **1.2.0** (assembly `1.2.0.0`, tag `v1.2.0.0`). Runtime targets: `netstandard2.0`, `net6.0`, `net8.0`, `net10.0`, `net11.0`. The repository builds with the pinned .NET 11 SDK (`11.0.100`) and C# 15; `net11.0` is the newest runtime target, not a requirement for consumers.
+Current release: **1.3.0** (assembly `1.3.0.0`, tag `v1.3.0.0`). Runtime targets: `netstandard2.0`, `net6.0`, `net8.0`, `net10.0`, `net11.0`. The repository builds with the pinned .NET 11 SDK (`11.0.100`) and C# 15; `net11.0` is the newest runtime target, not a requirement for consumers.
 
 | Package | Purpose | Package README |
 |---|---|---|
@@ -27,7 +27,7 @@ Current release: **1.2.0** (assembly `1.2.0.0`, tag `v1.2.0.0`). Runtime targets
 | `Jeninnet.Assertions.xUnit.v3` | xUnit v3 failure translation | [README](src/Jeninnet.Assertions.xUnit.v3/README.md) |
 | `Jeninnet.Assertions.TUnit` | TUnit failure translation | [README](src/Jeninnet.Assertions.TUnit/README.md) |
 
-**Documentation:** [English book](https://tareknajem04.github.io/Jeninnet.Assertions/) · [API reference](https://tareknajem04.github.io/Jeninnet.Assertions/api/toc.html) · [العربية](https://tareknajem04.github.io/Jeninnet.Assertions/ar/00-index.html) · [Release notes](docs/releases/v1.2.0.0.md)
+**Documentation:** [English book](https://tareknajem04.github.io/Jeninnet.Assertions/) · [API reference](https://tareknajem04.github.io/Jeninnet.Assertions/api/toc.html) · [العربية](https://tareknajem04.github.io/Jeninnet.Assertions/ar/00-index.html) · [Release notes](docs/releases/v1.3.0.0.md)
 
 ## See it in action
 

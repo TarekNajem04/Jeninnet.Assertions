@@ -10,7 +10,7 @@ namespace Jeninnet.Assertions.Tests;
 public class LocalizationExpansionTests {
     [TestMethod]
     public void PseudoLocale_TransformsResourceMessages() {
-        using var _ = new CultureScope("qps-ploc");
+        using var _ = new CultureScope("qps-Ploc");
 
         const bool flag = false;
         var ex = Assert.ThrowsExactly<AssertionFailedException>(() => flag.Should().BeTrue());
@@ -23,9 +23,9 @@ public class LocalizationExpansionTests {
     [TestMethod]
     public void PseudoLocale_CanonicalCultureName_ReadsSatelliteResource() {
         // CultureInfo canonicalizes the pseudo-locale name to "qps-Ploc", but the satellite
-        // resource folder must use the lowercase "qps-ploc" casing expected by .NET 11 SDKs
+        // resource folder must use the lowercase "qps-Ploc" casing expected by .NET 11 SDKs
         // to avoid NETSDK1187.
-        var culture = new CultureInfo("qps-ploc");
+        var culture = new CultureInfo("qps-Ploc");
         Assert.AreEqual("qps-Ploc", culture.Name);
 
         using var _ = new CultureScope(culture);
@@ -37,7 +37,7 @@ public class LocalizationExpansionTests {
 
     [TestMethod]
     public void PseudoLocale_RevealsHardcodedText() {
-        using var _ = new CultureScope("qps-ploc");
+        using var _ = new CultureScope("qps-Ploc");
         using var scope = new AssertionScope();
 
         new HardcodedAssertions().FailHardcoded();

@@ -29,7 +29,7 @@ param(
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $targetFrameworks = @('netstandard2.0', 'net6.0', 'net8.0', 'net10.0', 'net11.0')
-$pseudoLocale = 'qps-ploc'
+$pseudoLocale = 'qps-Ploc'
 $failures = [System.Collections.Generic.List[string]]::new()
 
 function Add-Failure([string]$Message) {
@@ -122,7 +122,7 @@ foreach ($framework in $targetFrameworks) {
 }
 
 # -match is case-insensitive; the casing required by the pinned SDK must match exactly.
-foreach ($entry in @($entries | Where-Object { $_ -match '(^|/)qps-ploc(/|$)' -and $_ -cnotmatch '(^|/)qps-ploc(/|$)' })) {
+foreach ($entry in @($entries | Where-Object { $_ -match '(^|/)qps-Ploc(/|$)' -and $_ -cnotmatch '(^|/)qps-Ploc(/|$)' })) {
     Add-Failure "Non-canonical pseudo-locale casing (expected $pseudoLocale): $entry"
 }
 
