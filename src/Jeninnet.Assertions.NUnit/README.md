@@ -1,4 +1,4 @@
-# Jeninnet.Assertions.NUnit
+﻿# Jeninnet.Assertions.NUnit
 
 Optional [NUnit](https://nunit.org/) integration for
 [Jeninnet.Assertions](https://github.com/TarekNajem04/Jeninnet.Assertions): wraps fluent assertion
@@ -11,7 +11,7 @@ errors.
 dotnet add package Jeninnet.Assertions.NUnit
 ```
 
-Current release: NuGet package `1.2.0`; assembly version `1.2.0.0`; tag `v1.2.0.0`.
+Current release: NuGet package `1.3.0`; assembly version `1.3.0.0`; tag `v1.3.0.0`.
 
 The adapter targets `net6.0`, `net8.0`, `net10.0`, and `net11.0`, and pulls the core `Jeninnet.Assertions`
 package automatically. The `net6.0` target compiles against NUnit 4.3.2 because NUnit 5 dropped

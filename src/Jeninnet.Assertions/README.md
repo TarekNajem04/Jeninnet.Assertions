@@ -1,4 +1,4 @@
-# Jeninnet.Assertions
+﻿# Jeninnet.Assertions
 
 A fluent, framework-agnostic assertion library for .NET tests, providing expressive validation for objects, strings, collections, exceptions, async operations, and IO test infrastructure.
 
@@ -19,7 +19,7 @@ dotnet add package Jeninnet.Assertions
 
 ## Current release and supported frameworks
 
-- NuGet package: `1.2.0`; assembly version: `1.2.0.0`; tag: `v1.2.0.0`.
+- NuGet package: `1.3.0`; assembly version: `1.3.0.0`; tag: `v1.3.0.0`.
 - Runtime targets: `netstandard2.0`, `net6.0`, `net8.0`, `net10.0`, and `net11.0`.
 - HTTP assertions require `net6.0` or newer; the rest of the engine works on every listed target.
 - Works with MSTest, xUnit, NUnit, TUnit, or a plain console project; the core package references no test framework.

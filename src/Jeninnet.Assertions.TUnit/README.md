@@ -1,4 +1,4 @@
-# Jeninnet.Assertions.TUnit
+﻿# Jeninnet.Assertions.TUnit
 
 Optional [TUnit](https://github.com/thomhurst/TUnit) integration for
 [Jeninnet.Assertions](https://github.com/TarekNajem04/Jeninnet.Assertions): wraps fluent assertion
@@ -11,7 +11,7 @@ rather than errors.
 dotnet add package Jeninnet.Assertions.TUnit
 ```
 
-Current release: NuGet package `1.2.0`; assembly version `1.2.0.0`; tag `v1.2.0.0`.
+Current release: NuGet package `1.3.0`; assembly version `1.3.0.0`; tag `v1.3.0.0`.
 
 The adapter targets `net8.0`, `net10.0`, and `net11.0`, and pulls the core `Jeninnet.Assertions` package and
 the TUnit assertion types automatically. It does not reference the TUnit test host or

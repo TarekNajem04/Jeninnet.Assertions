@@ -1,4 +1,4 @@
-# Jeninnet.Assertions.Analyzer
+﻿# Jeninnet.Assertions.Analyzer
 
 Roslyn analyzer with code fixes that suggests fluent `Should()` assertions over convertible
 calls from the supported test frameworks and other simple, provable assertion shapes, easing
@@ -13,7 +13,7 @@ dotnet add package Jeninnet.Assertions.Analyzer
 The analyzer targets `netstandard2.0` (loads in every Roslyn host) and pulls the core
 `Jeninnet.Assertions` package automatically, so fixed code always resolves `Should()`.
 
-Current release: NuGet package `1.2.0`; assembly version `1.2.0.0`; tag `v1.2.0.0`.
+Current release: NuGet package `1.3.0`; assembly version `1.3.0.0`; tag `v1.3.0.0`.
 
 Compiler requirement: the analyzer is built against Roslyn `5.9.0`, so consuming projects
 must build with a .NET SDK whose compiler is `5.9.0` or newer. This repository pins the

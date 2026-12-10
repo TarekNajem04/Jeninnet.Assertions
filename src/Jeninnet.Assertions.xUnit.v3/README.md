@@ -1,4 +1,4 @@
-# Jeninnet.Assertions.xUnit.v3
+﻿# Jeninnet.Assertions.xUnit.v3
 
 Optional [xUnit v3](https://xunit.net/) integration for
 [Jeninnet.Assertions](https://github.com/TarekNajem04/Jeninnet.Assertions): wraps fluent assertion
@@ -10,7 +10,7 @@ failures as `Xunit.Sdk.XunitException` so xUnit reports them as test failures ra
 dotnet add package Jeninnet.Assertions.xUnit.v3
 ```
 
-Current release: NuGet package `1.2.0`; assembly version `1.2.0.0`; tag `v1.2.0.0`.
+Current release: NuGet package `1.3.0`; assembly version `1.3.0.0`; tag `v1.3.0.0`.
 
 The adapter targets `net8.0`, `net10.0`, and `net11.0`, and pulls the core `Jeninnet.Assertions` package and
 `xunit.v3.assert` automatically. xUnit v2 lives in the separate

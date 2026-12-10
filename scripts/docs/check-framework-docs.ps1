@@ -1,4 +1,4 @@
-#requires -Version 7
+﻿#requires -Version 7
 <#
 .SYNOPSIS
   Verifies that current documentation reflects the .NET 11 / C# 15 toolchain and
@@ -29,7 +29,15 @@ function Read-Text([string]$relativePath) {
     return [System.IO.File]::ReadAllText($path)
 }
 
-function Get-ProjectFrameworks([string]$csprojPath) {
+function Get-RuntimeTargetFrameworks([string]$root) {
+    $propsPath = Join-Path $root 'Directory.Build.props'
+    $props = [System.IO.File]::ReadAllText($propsPath)
+    $m = [regex]::Match($props, '<RuntimeTargetFrameworks>([^<]+)</RuntimeTargetFrameworks>')
+    if (-not $m.Success) { throw "No RuntimeTargetFrameworks found in $propsPath" }
+    return $m.Groups[1].Value.Trim()
+}
+
+function Get-ProjectFrameworks([string]$csprojPath, [string]$runtimeTargetFrameworks) {
     $text = [System.IO.File]::ReadAllText($csprojPath)
     $matches = [regex]::Matches($text, '<TargetFrameworks?>([^<]+)</TargetFrameworks?>')
     if ($matches.Count -eq 0) {
@@ -38,8 +46,11 @@ function Get-ProjectFrameworks([string]$csprojPath) {
 
     $frameworks = [System.Collections.Generic.List[string]]::new()
     foreach ($match in $matches) {
-        foreach ($framework in $match.Groups[1].Value.Split(';', [System.StringSplitOptions]::RemoveEmptyEntries)) {
+        $value = $match.Groups[1].Value.Trim()
+        if ($value -eq '$(RuntimeTargetFrameworks)') { $value = $runtimeTargetFrameworks }
+        foreach ($framework in $value.Split(';', [System.StringSplitOptions]::RemoveEmptyEntries)) {
             $framework = $framework.Trim()
+            if ($framework -eq '$(RuntimeTargetFrameworks)') { $framework = $runtimeTargetFrameworks }
             if (-not $frameworks.Contains($framework)) {
                 $frameworks.Add($framework)
             }
@@ -70,6 +81,7 @@ if ($props -notmatch '<LangVersion>\s*15\.0\s*</LangVersion>') {
 }
 
 # Every shipped package README must list every framework its csproj ships.
+$runtimeTargetFrameworks = Get-RuntimeTargetFrameworks $RepositoryRoot
 foreach ($csproj in (Get-ChildItem -LiteralPath (Join-Path $RepositoryRoot 'src') -Recurse -File -Filter '*.csproj' | Sort-Object FullName)) {
     $projectDir = Split-Path $csproj.FullName -Parent
     $relativeDir = [System.IO.Path]::GetRelativePath($RepositoryRoot, $projectDir).Replace('\', '/')
@@ -79,15 +91,15 @@ foreach ($csproj in (Get-ChildItem -LiteralPath (Join-Path $RepositoryRoot 'src'
         continue
     }
 
-    $frameworks = @(Get-ProjectFrameworks $csproj.FullName)
+    $frameworks = @(Get-ProjectFrameworks $csproj.FullName $runtimeTargetFrameworks)
     Assert-ContainsAll $readme $frameworks 'target framework(s)'
     Assert-ContainsAll $readme @($sdkVersion) 'pinned SDK version'
-    Assert-ContainsAll $readme @('C# 15', '1.2.0', '1.2.0.0') 'current version information'
+    Assert-ContainsAll $readme @('C# 15', '1.3.0', '1.3.0.0') 'current version information'
 }
 
 # Current core documentation must name every core target.
 $coreCsproj = Join-Path $RepositoryRoot 'src/Jeninnet.Assertions/Jeninnet.Assertions.csproj'
-$coreFrameworks = @(Get-ProjectFrameworks $coreCsproj)
+$coreFrameworks = @(Get-ProjectFrameworks $coreCsproj $runtimeTargetFrameworks)
 foreach($file in @(
     'README.md',
     'docs/en/00-index.md',
