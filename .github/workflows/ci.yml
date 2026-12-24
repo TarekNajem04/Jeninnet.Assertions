@@ -17,6 +17,7 @@ on:
       - 'Directory.Build.props'
       - 'Directory.Build.targets'
       - 'global.json'
+      - 'scripts/**'
       - '.github/workflows/ci.yml'
 
   pull_request:
@@ -33,6 +34,7 @@ on:
       - 'Directory.Build.props'
       - 'Directory.Build.targets'
       - 'global.json'
+      - 'scripts/**'
       - '.github/workflows/ci.yml'
 
 permissions:
@@ -78,7 +80,11 @@ jobs:
         run: dotnet restore
 
       - name: Verify formatting
-        run: dotnet format --verify-no-changes --no-restore
+        run: dotnet format --verify-no-changes --severity info --no-restore
+
+      - name: Analyzer messages gate
+        shell: pwsh
+        run: pwsh ./scripts/format/verify-analyzers.ps1
 
   build-and-test:
 
