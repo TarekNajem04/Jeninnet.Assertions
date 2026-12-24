@@ -18,9 +18,11 @@
     <ItemGroup>
         <!-- Packs as a package dependency so fixed code always resolves Should(). -->
         <ProjectReference Include="..\..\src\Jeninnet.Assertions\Jeninnet.Assertions.csproj" />
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
-        <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" PrivateAssets="all" />
-        <PackageReference Include="System.Collections.Immutable" PrivateAssets="all" />
+        <!-- Keep analyzer assemblies on the Roslyn version shipped by the SDK compiler (11.0.101 -> 5.12)
+             so consumers on that SDK do not hit CS9057. -->
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="5.12.0" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" VersionOverride="5.12.0" PrivateAssets="all" />
+        <PackageReference Include="System.Collections.Immutable" VersionOverride="10.0.16" PrivateAssets="all" />
         <PackageReference Include="System.Composition.AttributedModel" PrivateAssets="all" />
         <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     </ItemGroup>
